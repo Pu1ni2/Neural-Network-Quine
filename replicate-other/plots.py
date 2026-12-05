@@ -103,6 +103,21 @@ def plot_training(folder):
     plt.close()
 
 
+def draw_scatter(ax, folder, row, seed):
+    # B's real values against A's predictions, one color per layer of B
+    data = torch.load(os.path.join(RESULTS_DIR, folder, f"seed{seed}", row + ".pt"))
+    pred = data["pred"].numpy()
+    target = data["target"].numpy()
+    start = 0
+    for (name, size), color in zip(LAYERS, LAYER_COLORS):
+        ax.scatter(target[start:start + size], pred[start:start + size], s=3, alpha=0.4,
+                   color=color, label=name)
+        start += size
+    lim = max(abs(target).max(), abs(pred).max())
+    ax.plot([-lim, lim], [-lim, lim], color="gray", linewidth=1)  # a perfect copy sits on this line
+    ax.set_xlabel("B's real value")
+
+
 def plot_scatter(folder, seed=0):
     # one panel for every width that was run in this folder
     rows = []
@@ -115,18 +130,8 @@ def plot_scatter(folder, seed=0):
     fig, axes = plt.subplots(1, len(rows), figsize=(max(6, 4.4 * len(rows)), 4.5), squeeze=False)
     axes = axes[0]
     for ax, row in zip(axes, rows):
-        data = torch.load(os.path.join(RESULTS_DIR, folder, f"seed{seed}", row + ".pt"))
-        pred = data["pred"].numpy()
-        target = data["target"].numpy()
-        start = 0
-        for (name, size), color in zip(LAYERS, LAYER_COLORS):
-            ax.scatter(target[start:start + size], pred[start:start + size], s=3, alpha=0.4,
-                       color=color, label=name)
-            start += size
-        lim = max(abs(target).max(), abs(pred).max())
-        ax.plot([-lim, lim], [-lim, lim], color="gray", linewidth=1)  # a perfect copy sits on this line
+        draw_scatter(ax, folder, row, seed)
         ax.set_title(NAMES[row])
-        ax.set_xlabel("B's real value")
     axes[0].set_ylabel("A's prediction")
     axes[0].legend(markerscale=4, fontsize=8)
     fig.suptitle(f"Real values vs. A's predictions ({folder}, seed {seed})")
@@ -231,6 +236,27 @@ def plot_learning_rates():
     plt.close(fig)
 
 
+def plot_before_after(seed=0):
+    # the main result in one picture for the README: width 200 before and after the changes
+    panels = [("lr0.002", "Before: the paper's settings"),
+              ("lr0.0005_ep300", "After: smaller learning rate, 300 epochs")]
+    for folder, title in panels:
+        if not os.path.exists(os.path.join(RESULTS_DIR, folder, f"seed{seed}", "a200.pt")):
+            return  # the .pt files are not in git, so the experiments have to be run first
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.8), sharex=True, sharey=True)
+    for ax, (folder, title) in zip(axes, panels):
+        draw_scatter(ax, folder, "a200", seed)
+        accuracy = load(folder, "a200")[seed]["rebuilt_accuracy"]
+        ax.set_title(f"{title}\nrebuilt B gets {100 * accuracy:.0f}%")
+    original = load("lr0.002", "b")[seed]["accuracy"]
+    axes[0].set_ylabel("A's prediction")
+    axes[0].legend(markerscale=4, fontsize=8)
+    fig.suptitle(f"A (width 200) copying B's weights, seed {seed} (the original B gets {100 * original:.0f}%)")
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIGURES_DIR, "before_after.png"), dpi=130)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     # a table and figures for every results folder, then the learning rate comparison
     for folder in sorted(os.listdir(RESULTS_DIR)):
@@ -243,4 +269,5 @@ if __name__ == "__main__":
         plot_noise(folder)
     make_lr_table()
     plot_learning_rates()
+    plot_before_after()
     print("\nsaved the tables in results/ and the figures in figures/")
