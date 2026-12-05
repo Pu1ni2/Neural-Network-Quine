@@ -1,5 +1,7 @@
 import gzip
+import json
 import os
+import time
 import urllib.request
 
 import numpy as np
@@ -8,11 +10,16 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 # settings
+EPOCHS = 100
+BATCH = 10
+TABLE_STD = 0.1
+LOG_EVERY = 5
 B_HIDDEN = 25
 B_EPOCHS = 3
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
+RESULTS_DIR = os.path.join(HERE, "results")
 MNIST_URL = "https://ossci-datasets.s3.amazonaws.com/mnist/"
 
 torch.set_num_threads(1)
@@ -78,10 +85,117 @@ def test_accuracy(model, test_x, test_y):
     return (guesses == test_y).float().mean().item()
 
 
-if __name__ == "__main__":
-    train_x, train_y, test_x, test_y = load_mnist()
-    torch.manual_seed(0)
+def rebuild_b(vector, test_x, test_y):
+    # put a list of numbers back into a fresh copy of B and test it
     b = SmallMLP()
-    print("B parameters:", sum(p.numel() for p in b.parameters()))
+    nn.utils.vector_to_parameters(vector, b.parameters())
+    return test_accuracy(b, test_x, test_y)
+
+
+# network A: the paper's quine design. a fixed random table gives each position its own row,
+# then two SELU layers and one output, no biases
+class Copier(nn.Module):
+    def __init__(self, n_positions, width=100):
+        super().__init__()
+        self.register_buffer("table", torch.randn(n_positions, width) * TABLE_STD)
+        self.fc1 = nn.Linear(width, width, bias=False)
+        self.fc2 = nn.Linear(width, width, bias=False)
+        self.out = nn.Linear(width, 1, bias=False)
+        # He initialization, like the paper
+        nn.init.kaiming_normal_(self.fc1.weight, nonlinearity="relu")
+        nn.init.kaiming_normal_(self.fc2.weight, nonlinearity="relu")
+        nn.init.kaiming_normal_(self.out.weight, nonlinearity="linear")
+
+    def forward(self, positions):
+        x = F.selu(self.table[positions])
+        x = F.selu(self.fc1(x))
+        x = F.selu(self.fc2(x))
+        return self.out(x).squeeze(-1)
+
+    def predict_all(self):
+        with torch.no_grad():
+            positions = torch.arange(len(self.table))
+            return torch.cat([self(p) for p in positions.split(4096)])
+
+
+def measure(pred, target):
+    error = ((pred - target) ** 2).sum().item()
+    size = (target ** 2).sum().item()
+    corr = torch.corrcoef(torch.stack([pred, target]))[0, 1].item()
+    return {"copy_error": error, "relative_error": error / size, "corr": corr,
+            "mean_abs_target": target.abs().mean().item()}
+
+
+def measure_layers(pred, target, b):
+    # the same numbers for each layer of B
+    layers = {}
+    start = 0
+    for name, p in b.named_parameters():
+        end = start + p.numel()
+        layers[name] = measure(pred[start:end], target[start:end])
+        start = end
+    return layers
+
+
+def log(model, target, epoch, name, start):
+    m = measure(model.predict_all(), target)
+    m["epoch"] = epoch
+    print(f"[{name}] epoch {epoch:3d}  relative error {m['relative_error']:.4f}  "
+          f"corr {m['corr']:+.3f}  {time.time() - start:5.0f}s", flush=True)
+    return m
+
+
+def train_copier(model, target, epochs, name):
+    opt = torch.optim.Adamax(model.parameters(), lr=0.002)
+    start = time.time()
+    history = [log(model, target, 0, name, start)]
+    for epoch in range(1, epochs + 1):
+        for positions in torch.randperm(len(target)).split(BATCH):
+            loss = ((model(positions) - target[positions]) ** 2).sum()
+            opt.zero_grad()
+            loss.backward()
+            opt.step()
+        if epoch % LOG_EVERY == 0 or epoch == epochs:
+            history.append(log(model, target, epoch, name, start))
+    return history
+
+
+def save(seed, name, data):
+    folder = os.path.join(RESULTS_DIR, f"seed{seed}")
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, name + ".json"), "w") as f:
+        json.dump(data, f, indent=1)
+
+
+def run(seed):
+    train_x, train_y, test_x, test_y = load_mnist()
+
+    torch.manual_seed(seed)
+    b = SmallMLP()
     train_b(b, train_x, train_y)
-    print("B test accuracy:", test_accuracy(b, test_x, test_y))
+    b_vector = nn.utils.parameters_to_vector(b.parameters()).detach()
+    b_info = {
+        "params": len(b_vector),
+        "accuracy": test_accuracy(b, test_x, test_y),
+        "rebuilt_from_itself": rebuild_b(b_vector, test_x, test_y),
+        "all_zero_accuracy": rebuild_b(torch.zeros_like(b_vector), test_x, test_y),
+    }
+    print("B:", b_info)
+    save(seed, "b", b_info)
+
+    torch.manual_seed(seed)
+    a = Copier(len(b_vector), width=100)
+    history = train_copier(a, b_vector, EPOCHS, "a100")
+    pred = a.predict_all()
+    save(seed, "a100", {
+        "trainable_weights": sum(p.numel() for p in a.parameters()),
+        "history": history,
+        "final": history[-1],
+        "layers": measure_layers(pred, b_vector, b),
+        "rebuilt_accuracy": rebuild_b(pred, test_x, test_y),
+    })
+    torch.save({"pred": pred, "target": b_vector}, os.path.join(RESULTS_DIR, f"seed{seed}", "a100.pt"))
+
+
+if __name__ == "__main__":
+    run(0)
