@@ -1,0 +1,72 @@
+B: {'params': 19885, 'accuracy': 0.9441999793052673, 'rebuilt_from_itself': 0.9441999793052673, 'all_zero_accuracy': 0.09799999743700027}
+noise level 0.001   accuracy 0.944  corr 0.999
+noise level 0.003   accuracy 0.943  corr 0.998
+noise level 0.01    accuracy 0.943  corr 0.995
+noise level 0.03    accuracy 0.940  corr 0.985
+noise level 0.1     accuracy 0.929  corr 0.953
+noise level 0.3     accuracy 0.909  corr 0.877
+noise level 1       accuracy 0.803  corr 0.707
+noise level 3       accuracy 0.593  corr 0.501
+noise level 10      accuracy 0.237  corr 0.302
+noise level 30      accuracy 0.128  corr 0.184
+[quine_rel] epoch   0  relative error 7.6338  corr -0.000  mean|target| 0.1131      0s
+[quine_rel] epoch   5  relative error 1.0109  corr +0.111  mean|target| 0.1482     11s
+[quine_rel] epoch  10  relative error 0.9525  corr +0.219  mean|target| 0.1810     22s
+[quine_rel] epoch  15  relative error 0.9129  corr +0.298  mean|target| 0.2118     32s
+[quine_rel] epoch  20  relative error 0.8522  corr +0.384  mean|target| 0.2393     36s
+[quine_rel] epoch  25  relative error 0.7996  corr +0.449  mean|target| 0.2637     40s
+[quine_rel] epoch  30  relative error 0.7980  corr +0.467  mean|target| 0.2856     44s
+[quine_rel] epoch  35  relative error 0.6949  corr +0.562  mean|target| 0.3051     49s
+[quine_rel] epoch  40  relative error 0.6498  corr +0.596  mean|target| 0.3224     53s
+[quine_rel] epoch  45  relative error 0.5942  corr +0.637  mean|target| 0.3382     58s
+[quine_rel] epoch  50  relative error 0.5688  corr +0.658  mean|target| 0.3525     62s
+[quine_rel] epoch  55  relative error 0.5402  corr +0.681  mean|target| 0.3658     66s
+[quine_rel] epoch  60  relative error 0.5472  corr +0.678  mean|target| 0.3777     71s
+[quine_rel] epoch  65  relative error 0.4756  corr +0.726  mean|target| 0.3889     75s
+[quine_rel] epoch  70  relative error 0.4530  corr +0.743  mean|target| 0.3992     81s
+[quine_rel] epoch  75  relative error 0.4347  corr +0.752  mean|target| 0.4091     90s
+[quine_rel] epoch  80  relative error 0.4031  corr +0.774  mean|target| 0.4182     98s
+[quine_rel] epoch  85  relative error 0.4066  corr +0.781  mean|target| 0.4269    106s
+[quine_rel] epoch  90  relative error 0.3857  corr +0.793  mean|target| 0.4348    114s
+[quine_rel] epoch  95  relative error 0.4440  corr +0.772  mean|target| 0.4426    121s
+[quine_rel] epoch 100  relative error 0.3568  corr +0.803  mean|target| 0.4500    127s
+[quine_rel] epoch 105  relative error 0.3443  corr +0.810  mean|target| 0.4568    134s
+[quine_rel] epoch 110  relative error 0.3068  corr +0.832  mean|target| 0.4635    138s
+[quine_rel] epoch 115  relative error 0.3234  corr +0.823  mean|target| 0.4698    143s
+[quine_rel] epoch 120  relative error 0.2947  corr +0.846  mean|target| 0.4760    147s
+[quine_rel] epoch 125  relative error 0.3034  corr +0.835  mean|target| 0.4821    151s
+[quine_rel] epoch 130  relative error 0.3147  corr +0.841  mean|target| 0.4878    156s
+[quine_rel] epoch 135  relative error 0.3158  corr +0.839  mean|target| 0.4932    160s
+[quine_rel] epoch 140  relative error 0.2716  corr +0.854  mean|target| 0.4987    164s
+[quine_rel] epoch 145  relative error 0.2794  corr +0.858  mean|target| 0.5039    169s
+[quine_rel] epoch 150  relative error 0.2579  corr +0.865  mean|target| 0.5089    173s
+[quine_rel] epoch 155  relative error 0.2435  corr +0.870  mean|target| 0.5140    177s
+[quine_rel] epoch 160  relative error 0.2366  corr +0.874  mean|target| 0.5187    181s
+[quine_rel] epoch 165  relative error 0.2213  corr +0.883  mean|target| 0.5233    186s
+[quine_rel] epoch 170  relative error 0.2477  corr +0.868  mean|target| 0.5279    190s
+[quine_rel] epoch 175  relative error 0.2190  corr +0.884  mean|target| 0.5322    194s
+[quine_rel] epoch 180  relative error 0.2312  corr +0.881  mean|target| 0.5365    198s
+[quine_rel] epoch 185  relative error 0.2110  corr +0.890  mean|target| 0.5407    203s
+[quine_rel] epoch 190  relative error 0.2154  corr +0.891  mean|target| 0.5448    208s
+[quine_rel] epoch 195  relative error 0.2122  corr +0.888  mean|target| 0.5488    211s
+[quine_rel] epoch 200  relative error 0.2790  corr +0.892  mean|target| 0.5528    216s
+[quine_rel] epoch 205  relative error 0.1895  corr +0.906  mean|target| 0.5565    220s
+[quine_rel] epoch 210  relative error 0.2101  corr +0.899  mean|target| 0.5602    225s
+[quine_rel] epoch 215  relative error 0.2035  corr +0.896  mean|target| 0.5639    231s
+[quine_rel] epoch 220  relative error 0.2145  corr +0.889  mean|target| 0.5675    236s
+[quine_rel] epoch 225  relative error 0.1788  corr +0.907  mean|target| 0.5710    240s
+[quine_rel] epoch 230  relative error 0.1774  corr +0.915  mean|target| 0.5745    244s
+[quine_rel] epoch 235  relative error 0.1756  corr +0.908  mean|target| 0.5778    249s
+[quine_rel] epoch 240  relative error 0.1592  corr +0.917  mean|target| 0.5811    253s
+[quine_rel] epoch 245  relative error 0.1597  corr +0.919  mean|target| 0.5844    259s
+[quine_rel] epoch 250  relative error 0.2005  corr +0.913  mean|target| 0.5875    264s
+[quine_rel] epoch 255  relative error 0.1841  corr +0.916  mean|target| 0.5905    269s
+[quine_rel] epoch 260  relative error 0.1822  corr +0.914  mean|target| 0.5934    273s
+[quine_rel] epoch 265  relative error 0.1549  corr +0.919  mean|target| 0.5964    277s
+[quine_rel] epoch 270  relative error 0.1481  corr +0.924  mean|target| 0.5993    282s
+[quine_rel] epoch 275  relative error 0.1621  corr +0.916  mean|target| 0.6021    287s
+[quine_rel] epoch 280  relative error 0.1551  corr +0.920  mean|target| 0.6049    291s
+[quine_rel] epoch 285  relative error 0.1443  corr +0.929  mean|target| 0.6076    296s
+[quine_rel] epoch 290  relative error 0.1516  corr +0.922  mean|target| 0.6104    300s
+[quine_rel] epoch 295  relative error 0.1464  corr +0.929  mean|target| 0.6131    305s
+[quine_rel] epoch 300  relative error 0.1295  corr +0.933  mean|target| 0.6158    314s
