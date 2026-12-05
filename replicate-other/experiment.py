@@ -19,7 +19,7 @@ TABLE_STD = 0.1
 LOG_EVERY = 5
 B_HIDDEN = 25
 B_EPOCHS = 3
-NOISE_LEVELS = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3]
+NOISE_LEVELS = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30]
 NOISE_DRAWS = 5
 
 HERE = os.path.dirname(os.path.abspath(__file__))
