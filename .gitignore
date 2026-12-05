@@ -2,3 +2,4 @@
 __pycache__/
 *.pt
 replicate-other/data/
+replicate-other/results_quick/

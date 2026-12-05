@@ -1,3 +1,4 @@
+import argparse
 import gzip
 import json
 import os
@@ -11,6 +12,8 @@ import torch.nn.functional as F
 
 # settings
 EPOCHS = 100
+SEEDS = [0, 1, 2]
+ROWS = ["a50", "a100", "a200", "frozen", "quine", "quine_rel"]
 BATCH = 10
 TABLE_STD = 0.1
 LOG_EVERY = 5
@@ -118,6 +121,15 @@ class Copier(nn.Module):
             return torch.cat([self(p) for p in positions.split(4096)])
 
 
+def own_weights(model):
+    # all of A's weights in one list, in the same order as its table rows
+    return torch.cat([model.fc1.weight.flatten(), model.fc2.weight.flatten(), model.out.weight.flatten()])
+
+
+def quine_size(width):
+    return 2 * width * width + width
+
+
 def measure(pred, target):
     error = ((pred - target) ** 2).sum().item()
     size = (target ** 2).sum().item()
@@ -138,20 +150,32 @@ def measure_layers(pred, target, b):
 
 
 def log(model, target, epoch, name, start):
+    if target is None:
+        target = own_weights(model).detach()
     m = measure(model.predict_all(), target)
     m["epoch"] = epoch
     print(f"[{name}] epoch {epoch:3d}  relative error {m['relative_error']:.4f}  "
-          f"corr {m['corr']:+.3f}  {time.time() - start:5.0f}s", flush=True)
+          f"corr {m['corr']:+.3f}  mean|target| {m['mean_abs_target']:.4f}  {time.time() - start:5.0f}s",
+          flush=True)
     return m
 
 
-def train_copier(model, target, epochs, name):
+def train_copier(model, target, epochs, name, relative=False):
+    # target=None means the network copies itself (a quine)
     opt = torch.optim.Adamax(model.parameters(), lr=0.002)
     start = time.time()
     history = [log(model, target, 0, name, start)]
     for epoch in range(1, epochs + 1):
-        for positions in torch.randperm(len(target)).split(BATCH):
-            loss = ((model(positions) - target[positions]) ** 2).sum()
+        goal = target
+        if goal is None:
+            goal = own_weights(model).detach()  # like the paper: freeze a copy of the weights each epoch
+        for positions in torch.randperm(len(model.table)).split(BATCH):
+            pred = model(positions)
+            if relative:
+                w = own_weights(model)  # no detach, so the gradient also moves the target
+                loss = ((pred - w[positions]) ** 2).sum() / (w ** 2).sum()
+            else:
+                loss = ((pred - goal[positions]) ** 2).sum()
             opt.zero_grad()
             loss.backward()
             opt.step()
@@ -167,7 +191,7 @@ def save(seed, name, data):
         json.dump(data, f, indent=1)
 
 
-def run(seed):
+def run(seed, rows, epochs):
     train_x, train_y, test_x, test_y = load_mnist()
 
     torch.manual_seed(seed)
@@ -183,19 +207,50 @@ def run(seed):
     print("B:", b_info)
     save(seed, "b", b_info)
 
-    torch.manual_seed(seed)
-    a = Copier(len(b_vector), width=100)
-    history = train_copier(a, b_vector, EPOCHS, "a100")
-    pred = a.predict_all()
-    save(seed, "a100", {
-        "trainable_weights": sum(p.numel() for p in a.parameters()),
-        "history": history,
-        "final": history[-1],
-        "layers": measure_layers(pred, b_vector, b),
-        "rebuilt_accuracy": rebuild_b(pred, test_x, test_y),
-    })
-    torch.save({"pred": pred, "target": b_vector}, os.path.join(RESULTS_DIR, f"seed{seed}", "a100.pt"))
+    for row in rows:
+        torch.manual_seed(seed)  # every row starts from the same random numbers
+        if row in ["a50", "a100", "a200"]:
+            a = Copier(len(b_vector), width=int(row[1:]))
+            history = train_copier(a, b_vector, epochs, row)
+            pred = a.predict_all()
+            result = {
+                "layers": measure_layers(pred, b_vector, b),
+                "rebuilt_accuracy": rebuild_b(pred, test_x, test_y),
+            }
+            torch.save({"pred": pred, "target": b_vector}, os.path.join(RESULTS_DIR, f"seed{seed}", row + ".pt"))
+        else:
+            a = Copier(quine_size(100), width=100)
+            if row == "frozen":
+                history = train_copier(a, own_weights(a).detach(), epochs, row)
+            elif row == "quine":
+                history = train_copier(a, None, epochs, row)
+            else:
+                history = train_copier(a, None, epochs, row, relative=True)
+            result = {}
+        result["trainable_weights"] = sum(p.numel() for p in a.parameters())
+        result["history"] = history
+        result["final"] = history[-1]
+        save(seed, row, result)
 
 
 if __name__ == "__main__":
-    run(0)
+    # python experiment.py           -> every seed and every row
+    # python experiment.py --seed 1  -> only seed 1
+    # python experiment.py --quick   -> 2 epochs, just to check that everything runs
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seed", type=int)
+    parser.add_argument("--rows", nargs="+", default=ROWS)
+    parser.add_argument("--quick", action="store_true")
+    args = parser.parse_args()
+
+    epochs = EPOCHS
+    if args.quick:
+        epochs = 2
+        RESULTS_DIR = os.path.join(HERE, "results_quick")
+
+    seeds = SEEDS
+    if args.seed is not None:
+        seeds = [args.seed]
+
+    for seed in seeds:
+        run(seed, args.rows, epochs)
