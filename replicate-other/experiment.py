@@ -12,6 +12,7 @@ import torch.nn.functional as F
 
 # settings
 EPOCHS = 100
+LEARNING_RATES = [0.002, 0.001, 0.0005, 0.0002]
 SEEDS = [0, 1, 2]
 ROWS = ["a50", "a100", "a200", "frozen", "quine", "quine_rel"]
 BATCH = 10
@@ -180,9 +181,9 @@ def log(model, target, epoch, name, start):
     return m
 
 
-def train_copier(model, target, epochs, name, relative=False):
+def train_copier(model, target, epochs, name, lr, relative=False):
     # target=None means the network copies itself (a quine)
-    opt = torch.optim.Adamax(model.parameters(), lr=0.002)
+    opt = torch.optim.Adamax(model.parameters(), lr=lr)
     start = time.time()
     history = [log(model, target, 0, name, start)]
     for epoch in range(1, epochs + 1):
@@ -204,14 +205,19 @@ def train_copier(model, target, epochs, name, relative=False):
     return history
 
 
-def save(seed, name, data):
-    folder = os.path.join(RESULTS_DIR, f"seed{seed}")
+def save(folder, name, data):
     os.makedirs(folder, exist_ok=True)
     with open(os.path.join(folder, name + ".json"), "w") as f:
         json.dump(data, f, indent=1)
 
 
-def run(seed, rows, epochs):
+def run(seed, rows, epochs, lr):
+    # every learning rate gets its own folder, like results/lr0.002/seed0
+    name = f"lr{lr}"
+    if epochs != EPOCHS:
+        name += f"_ep{epochs}"
+    folder = os.path.join(RESULTS_DIR, name, f"seed{seed}")
+
     train_x, train_y, test_x, test_y = load_mnist()
 
     torch.manual_seed(seed)
@@ -225,53 +231,62 @@ def run(seed, rows, epochs):
         "all_zero_accuracy": rebuild_b(torch.zeros_like(b_vector), test_x, test_y),
     }
     print("B:", b_info)
-    save(seed, "b", b_info)
-    save(seed, "noise", noise_curve(b_vector, test_x, test_y))
+    save(folder, "b", b_info)
+    save(folder, "noise", noise_curve(b_vector, test_x, test_y))
 
     for row in rows:
         torch.manual_seed(seed)  # every row starts from the same random numbers
         if row in ["a50", "a100", "a200"]:
             a = Copier(len(b_vector), width=int(row[1:]))
-            history = train_copier(a, b_vector, epochs, row)
+            history = train_copier(a, b_vector, epochs, row, lr)
             pred = a.predict_all()
             result = {
                 "layers": measure_layers(pred, b_vector, b),
                 "rebuilt_accuracy": rebuild_b(pred, test_x, test_y),
             }
-            torch.save({"pred": pred, "target": b_vector}, os.path.join(RESULTS_DIR, f"seed{seed}", row + ".pt"))
+            torch.save({"pred": pred, "target": b_vector}, os.path.join(folder, row + ".pt"))
         else:
             a = Copier(quine_size(100), width=100)
             if row == "frozen":
-                history = train_copier(a, own_weights(a).detach(), epochs, row)
+                history = train_copier(a, own_weights(a).detach(), epochs, row, lr)
             elif row == "quine":
-                history = train_copier(a, None, epochs, row)
+                history = train_copier(a, None, epochs, row, lr)
             else:
-                history = train_copier(a, None, epochs, row, relative=True)
+                history = train_copier(a, None, epochs, row, lr, relative=True)
             result = {}
         result["trainable_weights"] = sum(p.numel() for p in a.parameters())
         result["history"] = history
         result["final"] = history[-1]
-        save(seed, row, result)
+        save(folder, row, result)
 
 
 if __name__ == "__main__":
-    # python experiment.py           -> every seed and every row
-    # python experiment.py --seed 1  -> only seed 1
-    # python experiment.py --quick   -> 2 epochs, just to check that everything runs
+    # python experiment.py               -> every learning rate, seed and row
+    # python experiment.py --lr 0.0005   -> only one learning rate
+    # python experiment.py --seed 1      -> only seed 1
+    # python experiment.py --epochs 300  -> train for longer
+    # python experiment.py --quick       -> 2 epochs, just to check that everything runs
     parser = argparse.ArgumentParser()
+    parser.add_argument("--lr", type=float)
     parser.add_argument("--seed", type=int)
     parser.add_argument("--rows", nargs="+", default=ROWS)
+    parser.add_argument("--epochs", type=int, default=EPOCHS)
     parser.add_argument("--quick", action="store_true")
     args = parser.parse_args()
 
-    epochs = EPOCHS
+    epochs = args.epochs
     if args.quick:
         epochs = 2
         RESULTS_DIR = os.path.join(HERE, "results_quick")
+
+    learning_rates = LEARNING_RATES
+    if args.lr is not None:
+        learning_rates = [args.lr]
 
     seeds = SEEDS
     if args.seed is not None:
         seeds = [args.seed]
 
-    for seed in seeds:
-        run(seed, args.rows, epochs)
+    for lr in learning_rates:
+        for seed in seeds:
+            run(seed, args.rows, epochs, lr)

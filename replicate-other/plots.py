@@ -9,7 +9,7 @@ import numpy as np
 import torch
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-RESULTS_DIR = os.path.join(HERE, "results")
+RESULTS_DIR = os.path.join(HERE, "results", "lr0.002")
 FIGURES_DIR = os.path.join(HERE, "figures")
 
 ROWS = ["a50", "a100", "a200", "frozen", "quine", "quine_rel"]
