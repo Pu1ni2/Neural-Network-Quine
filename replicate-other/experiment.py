@@ -19,6 +19,8 @@ TABLE_STD = 0.1
 LOG_EVERY = 5
 B_HIDDEN = 25
 B_EPOCHS = 3
+NOISE_LEVELS = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1, 3]
+NOISE_DRAWS = 5
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA_DIR = os.path.join(HERE, "data")
@@ -93,6 +95,24 @@ def rebuild_b(vector, test_x, test_y):
     b = SmallMLP()
     nn.utils.vector_to_parameters(vector, b.parameters())
     return test_accuracy(b, test_x, test_y)
+
+
+def noise_curve(b_vector, test_x, test_y):
+    # add random noise to B so that error / size equals each level, then see how accurate B still is
+    size = (b_vector ** 2).sum()
+    curve = []
+    for level in NOISE_LEVELS:
+        scores = []
+        corrs = []
+        for draw in range(NOISE_DRAWS):
+            noise = torch.randn_like(b_vector)
+            noise = noise * torch.sqrt(level * size / (noise ** 2).sum())
+            scores.append(rebuild_b(b_vector + noise, test_x, test_y))
+            corrs.append(measure(b_vector + noise, b_vector)["corr"])
+        print(f"noise level {level:<6}  accuracy {np.mean(scores):.3f}  corr {np.mean(corrs):.3f}")
+        curve.append({"level": level, "accuracy": float(np.mean(scores)), "std": float(np.std(scores)),
+                      "corr": float(np.mean(corrs))})
+    return curve
 
 
 # network A: the paper's quine design. a fixed random table gives each position its own row,
@@ -206,6 +226,7 @@ def run(seed, rows, epochs):
     }
     print("B:", b_info)
     save(seed, "b", b_info)
+    save(seed, "noise", noise_curve(b_vector, test_x, test_y))
 
     for row in rows:
         torch.manual_seed(seed)  # every row starts from the same random numbers
