@@ -1,1 +1,60 @@
 # Neural-Quine
+
+Our replication of [*Neural Network Quine*](https://arxiv.org/abs/1803.05859) (Chang & Lipson, 2018), plus our own follow-up experiments.
+
+A **quine** is a network that outputs its own weights. You give it the position of a weight, and it predicts that weight's value.
+
+## What's in this repo
+
+| Folder | What we did | Details |
+|---|---|---|
+| [`vanilla/`](vanilla/) | Rebuilt the paper's quine and checked whether it really copies itself | [RESULTS.md](vanilla/RESULTS.md), [PDF with figures](vanilla/RESULTS.pdf) |
+| [`vanilla-experiments/`](vanilla-experiments/) | Tested a better loss on a one-layer quine | [RESULTS.md](vanilla-experiments/RESULTS.md) |
+| [`replicate-other/`](replicate-other/) | Trained a network to copy a different network | [RESULTS.md](replicate-other/RESULTS.md) |
+
+## How we measure a copy
+
+**Relative error** (called *relative loss* in the vanilla folders) is how far the copy is from the real weights, divided by how big the real weights are.
+
+- **1** means no better than predicting 0 for every weight
+- **0** means a perfect copy
+
+## Main results
+
+### 1. The paper's quine (`vanilla/`)
+
+- We reproduced the paper's main numbers: Adamax trains best, and RMSprop blows up.
+- But the paper's quine doesn't really copy itself. Its error drops only because its weights shrink toward 0, so it's no better than predicting 0. The paper's self-replication score can't tell the difference.
+- Our best real quine uses LeCun initialization: 9% better than predicting 0.
+
+### 2. A better loss (`vanilla-experiments/`)
+
+- The paper's loss copies a frozen snapshot of the weights. Our **relative loss** trains on the relative error directly, and it also lets training adjust the weights being copied.
+- On a one-layer quine, the relative loss reaches the best possible result every time. The paper's loss mostly fails, and its weights grow without limit.
+
+### 3. Copying another network (`replicate-other/`)
+
+The paper only mentions this as future work. Network A, built like the quine, learns all 19,885 weights of a small trained MNIST classifier B. Then we load A's copy into B and test it.
+
+- With the paper's settings, the copy fails: the rebuilt B gets about 20% on MNIST.
+- With a smaller learning rate (0.0005 instead of 0.002), a wider A and 300 epochs, the rebuilt B gets **93%**. The original B gets 94%.
+- Copying another network turned out to be no easier than a quine copying itself.
+- A smaller learning rate and longer training also help the paper's own quine (relative error 0.87 → 0.37).
+
+![A's copy of B, before and after](replicate-other/figures/before_after.png)
+
+Each dot is one of B's weights. A perfect copy puts every dot on the gray line.
+
+## How to run
+
+```
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt      # Windows
+.venv/bin/pip install -r requirements.txt          # macOS / Linux
+```
+
+Each folder's RESULTS.md shows how to run its experiments.
+
+## Paper
+
+Oscar Chang and Hod Lipson. *Neural Network Quine.* 2018. [arXiv:1803.05859](https://arxiv.org/abs/1803.05859)
