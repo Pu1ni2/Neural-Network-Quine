@@ -2,6 +2,8 @@
 % Additions to the team report for the replicate-other/ part.
 % These are blocks to paste into the Overleaf draft, not a full file.
 % Each block says where it goes.
+% Block 3 is the replicate-other part and works on its own
+% (it has all three figures). Blocks 1, 2, 4, 5 and 6 are optional extras.
 %
 % Figures: upload report/figs/*.png into the Overleaf figs/ folder.
 % Citations: add the entries in report/additions.bib to ref.bib.
@@ -39,20 +41,6 @@ It holds \(20{,}100 \times 100 = 2{,}010{,}000\) fixed numbers,
 100 times more than the weights being copied,
 so a copy only works if it is given the same \(P\),
 for example by making it again from the same random seed.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\linewidth]{figs/quine_diagram.png}
-\caption{The network we study, used in two ways.
-Top: the input is the position \(c\) of one weight.
-Its one-hot vector \(e_c\) times the fixed random projection \(P\) is row \(c\) of \(P\),
-and the trained SELU layers turn this row into a prediction \(f(c)\).
-Bottom left: the same step with \(n = 6\) weights and \(d = 4\).
-Quine: the target is weight \(c\) of the network itself.
-Copier (\cref{sec:copy}): the target is weight \(c\) of a different, frozen network B,
-and after training all predictions are loaded into a fresh B and tested on MNIST.}
-\label{fig:quine_diagram}
-\end{figure}
 
 
 % =====================================================================
@@ -109,6 +97,20 @@ but instead of its own weights, it learns to output the weights of a different n
 B is trained first and then frozen, so A has a fixed target.
 Comparing A with a quine shows how much of the quine's difficulty
 comes from copying \emph{itself}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/quine_diagram.png}
+\caption{The network we study, used in two ways.
+Top: the input is the position \(c\) of one weight.
+Its one-hot vector \(e_c\) times the fixed random projection \(P\) is row \(c\) of \(P\),
+and the trained SELU layers turn this row into a prediction \(f(c)\).
+Bottom left: the same step with \(n = 6\) weights and \(d = 4\).
+Quine: the target is weight \(c\) of the network itself.
+Copier: the target is weight \(c\) of a different, frozen network B,
+and after training all predictions are loaded into a fresh B and tested on MNIST.}
+\label{fig:quine_diagram}
+\end{figure}
 
 \paragraph{Setup.}
 B is a small MNIST classifier \citep{lecun1998gradient}:
