@@ -1,0 +1,252 @@
+% =====================================================================
+% Additions to the team report for the replicate-other/ part.
+% These are blocks to paste into the Overleaf draft, not a full file.
+% Each block says where it goes.
+%
+% Figures: upload report/figs/*.png into the Overleaf figs/ folder.
+% Citations: add the entries in report/additions.bib to ref.bib.
+% Nothing new is needed in the preamble.
+% Numbers: replicate-other/RESULTS.md and report/extras.py.
+% =====================================================================
+
+
+% =====================================================================
+% BLOCK 1 -- Background: what the random projection does
+% WHERE: in \section{Background}, after
+%   "...we have two network architectures, one-layer and two-layer."
+% and before "The problem then becomes: ..."
+% =====================================================================
+
+\paragraph{What the random projection does.}
+Multiplying a one-hot vector by a matrix picks out one row,
+so \(e_c P\) is just row \(c\) of \(P\).
+The projection therefore gives every weight its own fixed list of \(d\) random numbers,
+which works like an address (\cref{fig:quine_diagram}, bottom left).
+In the paper's network, \(n = 20{,}100\), \(d = 100\),
+and the entries of \(P\) have standard deviation \(0.1 = 1/\sqrt{d}\).
+With this choice, each row has length about 1 (\(0.997 \pm 0.071\)),
+and two different rows are about \(\sqrt{2} \approx 1.41\) apart (\(1.410 \pm 0.100\)),
+the same as for the one-hot vectors themselves.
+This is what ``roughly preserves relative distances'' means \citep{johnson1984extensions}.
+The rows are also nearly orthogonal:
+the cosine between two rows is \(0.00 \pm 0.10\),
+and for 95\% of pairs it lies between \(-0.2\) and \(0.2\).
+So every weight gets a different address,
+but the address says nothing about where the weight sits in the network,
+and the trained layers have to memorize the weights one by one.
+Finally, \(P\) is not part of the copy.
+It holds \(20{,}100 \times 100 = 2{,}010{,}000\) fixed numbers,
+100 times more than the weights being copied,
+so a copy only works if it is given the same \(P\),
+for example by making it again from the same random seed.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/quine_diagram.png}
+\caption{The network we study, used in two ways.
+Top: the input is the position \(c\) of one weight.
+Its one-hot vector \(e_c\) times the fixed random projection \(P\) is row \(c\) of \(P\),
+and the trained SELU layers turn this row into a prediction \(f(c)\).
+Bottom left: the same step with \(n = 6\) weights and \(d = 4\).
+Quine: the target is weight \(c\) of the network itself.
+Copier (\cref{sec:copy}): the target is weight \(c\) of a different, frozen network B,
+and after training all predictions are loaded into a fresh B and tested on MNIST.}
+\label{fig:quine_diagram}
+\end{figure}
+
+
+% =====================================================================
+% BLOCK 2 -- Background: a worked example with two weights
+% WHERE: at the end of \section{Background}, after
+%   "...where \(I\) is the identity matrix."
+% and before \section{Replicating Results}
+% =====================================================================
+
+\paragraph{A worked example with two weights.}
+Take a one-layer quine \(f = Sw\) with only \(n = 2\) weights and the hand-picked
+\[
+P_0 = \begin{pmatrix} 1 & 0.5 \\ 0.5 & 1 \end{pmatrix}.
+\]
+All entries are positive, and for positive inputs SELU just multiplies by
+\(\lambda \approx 1.0507\) \citep{klambauer2017self},
+so \(S = \mathrm{SELU}(\alpha P_0) = \lambda \alpha P_0\).
+The eigenvalues of \(P_0\) are 1.5 and 0.5,
+so \(\alpha = 1/(1.5\lambda) \approx 0.634\) solves the equation above.
+At this \(\alpha\), \(w = (1, 1)\) is an exact quine:
+the network predicts 1 for both weights.
+So are \((2, 2)\) and \((0.001, 0.001)\),
+because \(Sw = w\) fixes only the direction of \(w\), not its size.
+The direction does matter:
+\(w = (1, -1)\) is not a quine, since the network outputs \((0.33, -0.33)\).
+The extreme case is \(w = (0, 0)\):
+a network whose weights are all zero outputs all zeros,
+so it is always a quine, a trivial one.
+This is why a quine that shrinks its weights can look like it is succeeding.
+With the paper's \(\alpha = 0.1\), the eigenvalues of \(S\) are only about 0.16 and 0.05,
+so no non-zero exact quine exists.
+The best any non-zero \(w\) can do (again \(w = (1, 1)\)) is a relative error of
+\(\lVert Sw - w \rVert^2 / \lVert w \rVert^2 = (1 - 0.16)^2 \approx 0.71\),
+where predicting 0 for every weight gives 1.
+In the same way, \(\alpha = 0.1\) puts a floor on how well a one-layer quine can do
+(\cref{sec:repl}).
+With more weights the floor gets lower,
+for example \(3.2 \times 10^{-4}\) for \(n = 100\) in our one-layer runs.
+
+
+% =====================================================================
+% BLOCK 3 -- Experiments: replicating another network
+% WHERE: in \section{experiments}, right after \label{sec:exp}
+% (before the sample figure and table from the template)
+% =====================================================================
+
+\subsection{Replicating another network}\label{sec:copy}
+
+\citet{NNQuine} name universal replication as future work:
+``a neural network that can replicate other neural networks''.
+We test a first step.
+Network A has the quine's design (\cref{fig:quine_diagram}),
+but instead of its own weights, it learns to output the weights of a different network B.
+B is trained first and then frozen, so A has a fixed target.
+Comparing A with a quine shows how much of the quine's difficulty
+comes from copying \emph{itself}.
+
+\paragraph{Setup.}
+B is a small MNIST classifier \citep{lecun1998gradient}:
+784 inputs, 25 ReLU hidden units and 10 outputs, with biases,
+for a total of 19,885 parameters.
+After 3 epochs of Adam it gets \(94.3\% \pm 0.2\%\) test accuracy,
+and a B with all weights set to zero gets 9.8\%.
+A has a fixed random projection (standard deviation 0.1) of width 50, 100 or 200,
+two SELU layers of the same width and one linear output,
+with no biases and He normal initialization \citep{he2015delving}.
+At width 100, A has 20,100 weights, as many as the paper's quine.
+We train with Adamax \citep{kingma2015adam}, batches of 10 positions
+and the paper's sum-of-squares loss.
+To see whether copying yourself is harder,
+we compare A with three networks of the same size that start from the same weights:
+(a) the paper's quine, with the frozen loss;
+(b) the same network copying a frozen snapshot of its own starting weights,
+a fixed target like B;
+and (c) a quine with our relative loss (\cref{sec:repl}).
+We measure the relative error \(\lVert f - w \rVert^2 / \lVert w \rVert^2\),
+where 1 means no better than predicting 0,
+and the \emph{rebuilt accuracy}:
+we load all of A's predictions into a fresh B and test it on MNIST.
+All numbers are means over 3 seeds,
+and each seed gives a new B, a new \(P\) and new starting weights.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/before_after.png}
+\caption{B's real weights against A's predictions, for width 200 and seed 0.
+A perfect copy puts every dot on the gray line.
+Left: with the paper's settings (learning rate 0.002, 100 epochs),
+the predictions are squashed toward 0, and the rebuilt B gets 21\%.
+Right: with learning rate 0.0005 and 300 epochs, the rebuilt B gets 93\%.
+The original B gets 94\%.}
+\label{fig:before_after}
+\end{figure}
+
+\paragraph{The learning rate decides whether the copy works.}
+With the paper's settings (Adamax's default learning rate, 0.002, and 100 epochs),
+A's copies stay close to predicting 0:
+the relative errors are 0.82--0.90,
+the predictions are squashed toward 0 (\cref{fig:before_after}, left),
+and the rebuilt B gets only 19--27\%.
+A wider A did not help: width 200 did worse than width 100 (0.895 against 0.821),
+which suggested that the steps were too big.
+So we reran every setup with learning rates 0.001, 0.0005 and 0.0002 (\cref{fig:learning_rate}).
+At 0.0005, width 200 reaches a relative error of 0.146, and its rebuilt B gets 91.0\%.
+Trained for 300 epochs, it reaches 0.079 and 93.0\% (\cref{fig:before_after}, right),
+close to the original B's 94.3\%.
+With the smaller learning rate, width matters a lot:
+widths 50, 100 and 200 reach 0.88, 0.57 and 0.15 after 100 epochs.
+Width 50 has only 5,050 weights for B's 19,885 numbers,
+and it barely improves at any learning rate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figs/learning_rate.png}
+\caption{Results after 100 epochs for each Adamax learning rate,
+mean \(\pm\) std over 3 seeds.
+The paper's setting is 0.002, on the right of each plot.
+Left: relative error, where 1 is the same as predicting 0.
+Right: test accuracy of B rebuilt from A's predictions.
+The dotted lines show the original B and a B with all weights set to zero.}
+\label{fig:learning_rate}
+\end{figure}
+
+\paragraph{How close does a copy have to be?}
+As a baseline, we add random noise to B's weights and test the result.
+B copes well with noise:
+at a relative error of 0.1 it keeps 93.2\% accuracy, at 0.3 it keeps 90.9\%,
+and at 1 it still keeps 78.0\%.
+With the paper's settings, A's copies did much worse than noise of the same size.
+Their predictions were squashed toward 0,
+so B's signal was missing rather than covered up.
+With the smaller learning rate, A's errors behave like noise:
+width 200 after 300 epochs rebuilds to 93.0\%, the same as noise of its size.
+To keep about 90\% accuracy,
+a copy needs a correlation with B of roughly 0.85 or more.
+
+\paragraph{Copying another network is not easier than copying yourself.}
+At learning rate 0.0005 and 300 epochs, the networks with 20,100 weights end close together:
+A copying B reaches 0.349,
+(b) copying its own frozen start reaches 0.348,
+and (a) the paper's quine reaches 0.372.
+The moving target of a quine costs only a little:
+(a) ends worse than (b) in all 15 pairs of runs with the same seed and settings
+(4 learning rates and the 300-epoch runs, 3 seeds each), by 0.002--0.056.
+The quine with the relative loss (c) is the best copier of this size:
+0.153 after 300 epochs at learning rate 0.002.
+It is also the only setup that does best at the largest learning rate,
+because it can change its own weights to make them easier to predict,
+which A cannot do to B.
+One thing to watch is that the relative loss does not care about size,
+so (c)'s weights grew about 5 times (mean \(|w|\) from 0.11 to 0.61).
+Finally, the smaller learning rate also helps the paper's own quine:
+its relative error goes from 0.874 at 0.002 to 0.580 at 0.0005 after 100 epochs,
+and to 0.372 after 300 epochs.
+So Adamax's default learning rate looks like a large part of why the paper's quine
+stays close to trivial.
+
+
+% =====================================================================
+% BLOCK 4 -- Introduction: one more experiment
+% WHERE: in \section{introduction}, in the list
+%   "We have three experiments: (1) ... (2) ... (3) [to do] ..."
+% add this after (3), and change "three" to "four"
+% =====================================================================
+
+(4) training a network with the quine's design to copy a different network,
+a first step toward what \citet{NNQuine} call universal replication (\cref{sec:copy})
+
+
+% =====================================================================
+% BLOCK 5 -- Related work: networks that output other networks' weights
+% WHERE: in \section{related work}, as one more \paragraph
+% =====================================================================
+
+\paragraph{Networks that output the weights of other networks}
+A network can also be trained to produce the weights of another network.
+HyperNetworks \citep{ha2017hypernetworks} use a small network
+to generate the weights of a larger one,
+and \citet{denil2013predicting} show that, given a few of a network's weights,
+the rest can be predicted accurately.
+Our copier (\cref{sec:copy}) is a simple case of this:
+it has the quine's design,
+and it learns to output every weight of a fixed, trained network.
+
+
+% =====================================================================
+% BLOCK 6 -- Conclusion
+% WHERE: in \section{conclusion}, at the end of the paragraph
+% (before \subsection*{AI use statement})
+% =====================================================================
+
+We also found that a network with the quine's design can copy a different network:
+with a smaller learning rate than the paper's,
+its copy of a small MNIST classifier rebuilds to 93.0\% accuracy,
+against 94.3\% for the original.
+Copying a fixed network was not easier than copying yourself,
+and the same change of learning rate also helps the paper's own quine.
