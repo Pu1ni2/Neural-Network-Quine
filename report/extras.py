@@ -118,7 +118,7 @@ def draw_diagram():
     boxes = [(0.8, 1.3, "position $c$\nof one weight", GRAY),
              (2.38, 1.2, "one-hot $e_c$\n($n$ numbers)", GRAY),
              (4.26, 1.9, "fixed random $P$\n($n \\times d$, not trained)", GRAY),
-             (6.24, 1.4, "address $e_c P$\n(row $c$ of $P$)", GRAY),
+             (6.24, 1.4, "address $P^\\top e_c$\n(row $c$ of $P$)", GRAY),
              (7.845, 1.15, "SELU layers\n(trained)", BLUE),
              (9.275, 1.05, "prediction\n$f(c)$", BLUE)]
     for x, width, text, color in boxes:
@@ -128,7 +128,7 @@ def draw_diagram():
     ax.text(4.26, 2.97, "2,010,000 numbers in the paper,\nnot part of the copy",
             ha="center", va="center", fontsize=9, color="#666666")
 
-    # bottom left: a small example of why e_c P is just row c of P
+    # bottom left: a small example of why the one-hot vector just picks row c of P
     ax.text(0.15, 2.4, "Example with $n = 6$ weights and $d = 4$, for $c = 3$:",
             ha="left", va="center", fontsize=10.5, color=TEXT)
     row_top = 1.73
@@ -143,7 +143,7 @@ def draw_diagram():
 
     # bottom right: what the prediction is compared with
     box(ax, 6.85, 1.85, 1.9, 0.95, "$\\mathbf{Quine}$\ntarget $w_c$ = weight $c$\nof its own SELU layers", PINK, 10.5)
-    box(ax, 8.95, 1.85, 1.9, 0.95, "$\\mathbf{Copier}$\ntarget $b_c$ = weight $c$\nof network B (frozen)", ORANGE, 10.5)
+    box(ax, 8.95, 1.85, 1.9, 0.95, "$\\mathbf{Copying\\ B}$\ntarget $b_c$ = weight $c$\nof network B (frozen)", ORANGE, 10.5)
     box(ax, 8.95, 0.55, 1.9, 0.75, "after training: all\npredictions go into a\nfresh B, tested on MNIST", ORANGE, 10)
     arrow(ax, (9.05, top - 0.4), (7.45, 1.85 + 0.475))
     arrow(ax, (9.3, top - 0.4), (9.1, 1.85 + 0.475))

@@ -20,8 +20,8 @@
 % =====================================================================
 
 \paragraph{What the random projection does.}
-Multiplying a one-hot vector by a matrix picks out one row,
-so \(e_c P\) is just row \(c\) of \(P\).
+Multiplying by a one-hot vector picks out a single row of \(P\):
+\(P^{\top} e_c\) is just row \(c\) of \(P\).
 The projection therefore gives every weight its own fixed list of \(d\) random numbers,
 which works like an address (\cref{fig:quine_diagram}, bottom left).
 In the paper's network, \(n = 20{,}100\), \(d = 100\),
@@ -94,6 +94,7 @@ for example \(3.2 \times 10^{-4}\) for \(n = 100\) in our one-layer runs.
 We test a first step.
 Network A has the quine's design (\cref{fig:quine_diagram}),
 but instead of its own weights, it learns to output the weights of a different network B.
+(Here A and B are just names for our two networks, not von Neumann's components from \cref{sec:related}.)
 B is trained first and then frozen, so A has a fixed target.
 Comparing A with a quine shows how much of the quine's difficulty
 comes from copying \emph{itself}.
@@ -103,11 +104,12 @@ comes from copying \emph{itself}.
 \includegraphics[width=\linewidth]{figs/quine_diagram.png}
 \caption{The network we study, used in two ways.
 Top: the input is the position \(c\) of one weight.
-Its one-hot vector \(e_c\) times the fixed random projection \(P\) is row \(c\) of \(P\),
+The fixed random projection turns its one-hot vector \(e_c\) into \(P^{\top} e_c\),
+which is just row \(c\) of \(P\),
 and the trained SELU layers turn this row into a prediction \(f(c)\).
 Bottom left: the same step with \(n = 6\) weights and \(d = 4\).
 Quine: the target is weight \(c\) of the network itself.
-Copier: the target is weight \(c\) of a different, frozen network B,
+Copying B: the target is weight \(c\) of a different, frozen network B,
 and after training all predictions are loaded into a fresh B and tested on MNIST.}
 \label{fig:quine_diagram}
 \end{figure}
@@ -130,7 +132,8 @@ we compare A with three networks of the same size that start from the same weigh
 (b) the same network copying a frozen snapshot of its own starting weights,
 a fixed target like B;
 and (c) a quine with our relative loss (\cref{sec:repl}).
-We measure the relative error \(\lVert f - w \rVert^2 / \lVert w \rVert^2\),
+We measure the relative error \(\lVert f - w \rVert^2 / \lVert w \rVert^2\)
+between the predictions \(f\) and the target weights \(w\),
 where 1 means no better than predicting 0,
 and the \emph{rebuilt accuracy}:
 we load all of A's predictions into a fresh B and test it on MNIST.
@@ -235,7 +238,7 @@ HyperNetworks \citep{ha2017hypernetworks} use a small network
 to generate the weights of a larger one,
 and \citet{denil2013predicting} show that, given a few of a network's weights,
 the rest can be predicted accurately.
-Our copier (\cref{sec:copy}) is a simple case of this:
+The network in \cref{sec:copy} is a simple case of this:
 it has the quine's design,
 and it learns to output every weight of a fixed, trained network.
 
