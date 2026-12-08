@@ -110,7 +110,7 @@ for example \(3.2 \times 10^{-4}\) for \(n = 100\) in our one-layer runs.
 as future work, and we tried a simple version of it.
 We take the paper's network, which we call A,
 and train it to output the weights of a different network B instead of its own.
-B is a small MNIST \citep{lecun1998gradient} classifier with 25 hidden units and 19,885 weights.
+B is a small classifier for MNIST \citep{lecun1998gradient} with 25 hidden units and 19,885 weights.
 We train B first and then freeze it, and it gets 94.3\% test accuracy.
 A has the same layers as the paper's quine with width 50, 100 or 200,
 and we train it with Adamax \citep{kingma2015adam} and the paper's loss.
