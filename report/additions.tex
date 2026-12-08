@@ -3,7 +3,8 @@
 % These are blocks to paste into the Overleaf draft, not a full file.
 % Each block says where it goes.
 % Block 3 is the replicate-other part and works on its own
-% (it has all three figures). Blocks 1, 2, 4, 5 and 6 are optional extras.
+% (it has all three figures). Blocks 4 and 6 are short mentions of it
+% in the intro and in Replicating Results. Blocks 1, 2 and 5 are optional extras.
 %
 % Figures: upload report/figs/*.png into the Overleaf figs/ folder.
 % Citations: add the entries in report/additions.bib to ref.bib.
@@ -244,14 +245,13 @@ and it learns to output every weight of a fixed, trained network.
 
 
 % =====================================================================
-% BLOCK 6 -- Conclusion
-% WHERE: in \section{conclusion}, at the end of the paragraph
-% (before \subsection*{AI use statement})
+% BLOCK 6 -- Replicating Results: a smaller learning rate also helps the quine
+% WHERE: at the end of \section{Replicating Results}, right after
+%   "This loss function performs the best according to our experimental results."
+% (same paragraph, before \section{experiments})
 % =====================================================================
 
-We also found that a network with the quine's design can copy a different network:
-with a smaller learning rate than the paper's,
-its copy of a small MNIST classifier rebuilds to 93.0\% accuracy,
-against 94.3\% for the original.
-Copying a fixed network was not easier than copying yourself,
-and the same change of learning rate also helps the paper's own quine.
+A smaller learning rate also helps the frozen loss:
+in \cref{sec:copy}, the paper's quine with 20,100 weights goes from a relative error of 0.874
+with Adamax's default learning rate (0.002) to 0.580 with 0.0005, after 100 epochs.
+After 300 epochs at 0.0005, it reaches 0.372, and its weights grow slightly instead of shrinking.
