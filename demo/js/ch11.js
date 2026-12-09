@@ -15,11 +15,7 @@ const SUMMARY = [
   [2, 'Copying another network', 'future work', 'rebuilt B gets 92.7% (B itself 94.4%)', 'new', 'Ours']
 ]
 
-const TEAM = [
-  ['Armita KazemiNajafabadi', 'The written report.', 'Overleaf'],
-  ['Sai Punith Kolla', 'Copying another network, self-repair, and this interactive demo.', 'replicate-other/ · demo/'],
-  ['Vadym Matviichuk', 'The paper replication and the audit that found the answer-0 cheat. The relative loss and the exact one-layer quine.', 'vanilla/ · vanilla-experiments/']
-]
+const TEAM = ['Armita KazemiNajafabadi', 'Sai Punith Kolla', 'Vadym Matviichuk']
 
 chapter(11, {
   init(stage) {
@@ -38,9 +34,7 @@ chapter(11, {
     html += '</table>'
     document.getElementById('summary').innerHTML = html
     let team = '<div class="team">'
-    for (const [name, what, where] of TEAM) {
-      team += '<div class="member"><div class="member-name">' + name + '</div><p>' + what + '</p><code>' + where + '</code></div>'
-    }
+    for (const name of TEAM) team += '<div class="member-name">' + name + '</div>'
     team += '</div><div class="team-foot">Chang &amp; Lipson, <i>Neural Network Quine</i>, ALIFE 2018 &middot; CS 7150, Northeastern University</div>'
     document.getElementById('team').innerHTML = team
   },
