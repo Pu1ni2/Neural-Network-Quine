@@ -3,3 +3,5 @@ __pycache__/
 *.pt
 replicate-other/data/
 replicate-other/results_quick/
+demo/build/
+demo/test/fixtures.json
