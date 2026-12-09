@@ -1157,7 +1157,7 @@ select {
 
 .draw-area {
   display: flex;
-  gap: 48px;
+  gap: 36px;
   align-items: center;
 }
 
@@ -1209,11 +1209,11 @@ select {
 
 .bars-wrap {
   display: flex;
-  gap: 40px;
+  gap: 28px;
 }
 
 .bars {
-  width: 250px;
+  width: 210px;
 }
 
 .bars-title {
@@ -1381,6 +1381,10 @@ select {
   gap: 36px;
   align-items: center;
   justify-content: stretch;
+}
+
+.hill-body.wide {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .hill-live {

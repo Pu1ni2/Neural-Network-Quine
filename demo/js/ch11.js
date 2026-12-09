@@ -16,7 +16,7 @@ const SUMMARY = [
 ]
 
 const TEAM = [
-  ['Armita KazemiNajafabadi', 'The written report.', 'report'],
+  ['Armita KazemiNajafabadi', 'The written report.', 'Overleaf'],
   ['Sai Punith Kolla', 'Copying another network, self-repair, and this interactive demo.', 'replicate-other/ · demo/'],
   ['Vadym Matviichuk', 'The paper replication and the audit that found the answer-0 cheat. The relative loss and the exact one-layer quine.', 'vanilla/ · vanilla-experiments/']
 ]

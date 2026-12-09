@@ -120,7 +120,7 @@ function fmt(v, digits) {
 
 function fmtNum(v, digits) {
   if (v === null || v === undefined || !isFinite(v)) return 'n/a'
-  if (Math.abs(v) >= 1e5) return v.toExponential(1).replace('e+', '×10^')
+  if (Math.abs(v) >= 1e5) return sciFormat(v)
   return v.toLocaleString('en-US', { minimumFractionDigits: digits || 0, maximumFractionDigits: digits || 0 })
 }
 

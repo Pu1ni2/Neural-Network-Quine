@@ -96,7 +96,7 @@ chapter(8, {
     part('w', 'the weights', 1, w)
     const rel = linearRelError(lq, w)
     box.parentNode.appendChild(el('div', 'mx-note', 'Weights from our PyTorch run with the relative loss, &alpha; = ' +
-      this.alpha30.toFixed(4) + '. The output misses the weights by a relative error of <b>' + rel.toExponential(1) + '</b>.'))
+      this.alpha30.toFixed(4) + '. The output misses the weights by a relative error of <b>' + defaultFormat(rel) + '</b>.'))
   },
 
   // ---------- the two-weight picture ----------

@@ -234,7 +234,7 @@ chapter(10, {
     ], {
       notes: [
         { x: dotsA[0][0], y: dotsA[0][1], text: 'lr 0.002: far below the noise curve,\nB\'s signal is missing', dx: -30, dy: -110, anchor: 'end' },
-        { x: dotsB[0][0], y: dotsB[0][1], text: 'lr 0.0005, 300 epochs: 92.7%', dx: 20, dy: 60, anchor: 'start' }
+        { x: dotsB[0][0], y: dotsB[0][1], text: 'lr 0.0005, 300 epochs: 92.7%', dx: -40, dy: 56, anchor: 'end' }
       ]
     })
     const keys = el('div', 'keys-row', '<span class="key"><i style="background:#86868b"></i>B with random noise</span>' +

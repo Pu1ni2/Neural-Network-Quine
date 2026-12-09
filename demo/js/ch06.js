@@ -59,10 +59,11 @@ chapter(6, {
       { id: 'end', label: 'after 100 epochs', color: SERIES.adamax.color, values: end }
     ], 0.12, 60)
     for (const s of this.hist.series) s.end = false
+    const peak = this.hist.series[1].values.reduce((a, b) => (b[1] > a[1] ? b : a))
     this.hist.update(this.hist.series, {
       notes: [
         { x: 0.085, y: 330, text: 'start: spread 0.058', dx: 0, dy: -40 },
-        { x: 0.01, y: 1500, text: 'after 100 epochs: spread 0.037,\npiled up near 0', dx: 70, dy: -10, anchor: 'start' }
+        { x: peak[0], y: peak[1], text: 'after 100 epochs: spread 0.037,\npiled up near 0', dx: 60, dy: 6, anchor: 'start' }
       ]
     })
   },
@@ -75,7 +76,7 @@ chapter(6, {
     }))
     dotRows(document.getElementById('catchQ'), rows, {
       title: 'Higher Q looks better, but the cheat scores the same',
-      domain: [3, 11], xLabel: 'score, higher looks better', width: 860, left: 170, right: 150
+      domain: [3, 11], format: d3.format('d'), xLabel: 'score, higher looks better', width: 860, left: 170, right: 150
     })
     document.getElementById('catchQ').appendChild(el('div', 'keys-row', '<span class="key"><i class="dot-mark" style="background:#257de0"></i>Q of the network</span>' +
       '<span class="key"><i class="dot-mark" style="background:#fff;box-shadow:inset 0 0 0 2px #1d1d1f"></i>Q₀ of answering 0</span>' +

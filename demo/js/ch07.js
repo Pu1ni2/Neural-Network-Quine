@@ -11,7 +11,7 @@ chapter(7, {
     const box = document.getElementById('betaCharts')
     const relChart = lineChart(box, {
       title: 'Relative loss: lower is better', sub: '1.0 = no better than answering 0',
-      height: 330, xDomain: [-0.3, 5.3], yDomain: [0.8, 2], xName: 'β', margin: { right: 70, left: 44 }, numbers: false
+      height: 330, xDomain: [-0.3, 5.3], yDomain: [0.8, 2], yFormat: d3.format('.1f'), xName: 'β', margin: { right: 70, left: 44 }, numbers: false
     })
     relChart.opts.xTickValues = [0, 1, 2, 3, 4, 5]
     relChart.opts.xTickFormat = tickFormat
@@ -19,7 +19,7 @@ chapter(7, {
       { lines: [{ y: 1, label: 'answer 0' }] })
     const corrChart = lineChart(box, {
       title: 'Correlation of guesses and weights', sub: '0 = no relation, 1 = perfect copy',
-      height: 330, xDomain: [-0.3, 5.3], yDomain: [0, 0.3], xName: 'β', margin: { right: 30, left: 44 }, numbers: false
+      height: 330, xDomain: [-0.3, 5.3], yDomain: [0, 0.3], yFormat: d3.format('.2f'), xName: 'β', margin: { right: 30, left: 44 }, numbers: false
     })
     corrChart.opts.xTickValues = [0, 1, 2, 3, 4, 5]
     corrChart.opts.xTickFormat = tickFormat
@@ -30,8 +30,9 @@ chapter(7, {
     const def = RUNS.adamax_long
     const lec = RUNS.init['lecun_0.1'].adamax
     const rel2 = lineChart(lecunBox, {
-      title: 'Relative loss, log scale', sub: 'LeCun starts far worse, then ends below 1',
-      height: 330, yLog: true, xDomain: [0, 100], yDomain: [0.8, 10], xName: 'epoch', xLabel: 'epoch', margin: { right: 110, left: 44 }
+      title: 'Relative loss, log scale', sub: 'LeCun starts far worse (7.7), then ends below 1',
+      height: 330, yLog: true, xDomain: [0, 100], yDomain: [0.8, 2], yTicks: [0.8, 1, 1.2, 1.5, 2], yFormat: d3.format('.1f'),
+      xName: 'epoch', xLabel: 'epoch', margin: { right: 110, left: 44 }
     })
     rel2.update([
       { id: 'd', label: 'paper start', color: '#86868b', values: points(def, 'rel_loss') },
@@ -39,7 +40,7 @@ chapter(7, {
     ], { lines: [{ y: 1, label: '' }] })
     const corr2 = lineChart(lecunBox, {
       title: 'Correlation', sub: 'how much the guesses follow the weights',
-      height: 330, xDomain: [0, 100], yDomain: [-0.05, 0.4], xName: 'epoch', xLabel: 'epoch', margin: { right: 110, left: 44 }
+      height: 330, xDomain: [0, 100], yDomain: [-0.05, 0.4], yFormat: d3.format('.1f'), xName: 'epoch', xLabel: 'epoch', margin: { right: 110, left: 44 }
     })
     corr2.update([
       { id: 'd', label: 'paper start', color: '#86868b', values: points(def, 'corr') },

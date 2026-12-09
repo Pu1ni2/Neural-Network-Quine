@@ -91,6 +91,9 @@ chapter(4, {
     const running = this.loop.running
     setButton(this.playBtn, running ? 'Pause' : 'Play', running ? 'pause' : 'play')
     this.controls.style.visibility = v === 'live' ? 'visible' : 'hidden'
+    // the saved runs have no weights to show, so the chart gets the whole width
+    document.getElementById('hillLive').style.display = v === 'live' ? '' : 'none'
+    this.stage.querySelector('.hill-body').classList.toggle('wide', v !== 'live')
     const caption = document.getElementById('hillCaption')
     let series
     let notes = []

@@ -103,7 +103,7 @@ chapter(5, {
       this.maps.show(this.net.theta, this.pred)
       this.sGen.set(String(last[0]))
       this.sLoss.set(fmtNum(last[1].loss, 2))
-      this.sSize.set(last[1].mean_abs_w < 1e4 ? last[1].mean_abs_w.toFixed(4) : last[1].mean_abs_w.toExponential(1))
+      this.sSize.set(last[1].mean_abs_w < 1 ? last[1].mean_abs_w.toFixed(4) : defaultFormat(last[1].mean_abs_w))
       series = [
         { id: 't1', label: 'T = 1, PyTorch', color: '#c7c7cc', values: points(RUNS.regen_T1, 'loss'), faint: true },
         { id: 't0', label: 'T = 0, PyTorch', color: '#c7c7cc', values: points(RUNS.regen_T0, 'loss'), faint: true },
@@ -117,7 +117,7 @@ chapter(5, {
       const last = run.loss.filter(x => x !== null).length - 1
       this.sGen.set(String(v === 't0' ? last : 10))
       this.sLoss.set(fmtNum(run.loss[v === 't0' ? last : 10], 2))
-      this.sSize.set(v === 't0' ? run.mean_abs_w[last].toExponential(1) : run.mean_abs_w[10].toFixed(4))
+      this.sSize.set(v === 't0' ? defaultFormat(run.mean_abs_w[last]) : run.mean_abs_w[10].toFixed(4))
       if (v === 't0') {
         caption.innerHTML = 'Our saved run, T = 0. The maps show the T = 1 network for comparison.'
         series = [{ id: 't0', label: 'T = 0', color: '#dc3c3d', values: points(RUNS.regen_T0, 'loss'), dots: true }]

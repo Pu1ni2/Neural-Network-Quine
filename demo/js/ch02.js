@@ -113,7 +113,7 @@ chapter(2, {
       .on('mousemove', event => showCard(this.cellCard('output', 0), event)).on('mouseleave', hideCard)
     this.outText = out.append('text').attr('class', 'fl-num').attr('x', C.output - 4).attr('y', top + H / 2 + 44)
     const real = svg.append('g').attr('class', 'g-real')
-    real.append('text').attr('class', 'fl-name').attr('x', C.real - 4).attr('y', 14).text('real θ_c')
+    real.append('text').attr('class', 'fl-name').attr('x', C.real - 4).attr('y', 14).text('real θ').append('tspan').attr('baseline-shift', 'sub').attr('font-size', '10px').text('c')
     this.realCell = real.append('rect').attr('x', C.real).attr('y', top + H / 2 - 14).attr('width', 28).attr('height', 28)
       .attr('rx', 6).attr('stroke', '#1d1d1f').attr('stroke-width', 1)
     this.realText = real.append('text').attr('class', 'fl-num').attr('x', C.real - 4).attr('y', top + H / 2 + 44)
@@ -146,7 +146,7 @@ chapter(2, {
     const strips = [['address', this.cache.a0], ['layer1', this.cache.a1], ['layer2', this.cache.a2]]
     strips.forEach(([name, values], k) => {
       this.cells[name].interrupt().attr('fill', '#efefef').transition().delay(120 + k * 160).duration(260)
-        .attr('fill', i => divergingColor(values[i], 0.2))
+        .attr('fill', i => divergingColor(values[i], 0.1))
     })
     this.outCell.interrupt().attr('fill', '#efefef').transition().delay(640).duration(260).attr('fill', divergingColor(out, 0.1))
     this.realCell.attr('fill', divergingColor(net.theta[c], 0.1))
@@ -186,14 +186,14 @@ chapter(2, {
     }
     if (name === 'layer1') {
       return cardRows('Layer 1, unit ' + i, [['sum', fmt(k.z1[i], 4)], ['after SELU', fmt(k.a1[i], 4)]],
-        'Σ_j W1[' + i + ', j] · address_j<br>uses weights ' + (i * 100) + ' to ' + (i * 100 + 99))
+        'Σ<sub>j</sub> W1[' + i + ', j] · address<sub>j</sub><br>uses weights ' + (i * 100) + ' to ' + (i * 100 + 99))
     }
     if (name === 'layer2') {
       return cardRows('Layer 2, unit ' + i, [['sum', fmt(k.z2[i], 4)], ['after SELU', fmt(k.a2[i], 4)]],
-        'Σ_j W2[' + i + ', j] · layer1_j<br>uses weights ' + (10000 + i * 100) + ' to ' + (10000 + i * 100 + 99))
+        'Σ<sub>j</sub> W2[' + i + ', j] · layer1<sub>j</sub><br>uses weights ' + (10000 + i * 100) + ' to ' + (10000 + i * 100 + 99))
     }
-    return cardRows('The guess', [['f(c)', fmt(this.out, 4)], ['real θ_c', fmt(t[this.c], 4)]],
-      'Σ_i W3[i] · layer2_i<br>uses weights 20,000 to 20,099')
+    return cardRows('The guess', [['f(c)', fmt(this.out, 4)], ['real θ<sub>c</sub>', fmt(t[this.c], 4)]],
+      'Σ<sub>i</sub> W3[i] · layer2<sub>i</sub><br>uses weights 20,000 to 20,099')
   }
 })
 

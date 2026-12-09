@@ -159,7 +159,7 @@ chapter(9, {
     const e = this.error()
     this.sK.set(this.k + '<small>of 100</small>')
     this.sRound.set(String(this.round))
-    this.sErr.set(this.k ? (e < 1e-16 ? '&lt; 10⁻¹⁶' : e.toExponential(1)) : '0')
+    this.sErr.set(this.k ? (e < 1e-16 ? '&lt; 10⁻¹⁶' : defaultFormat(e)) : '0')
     this.chart.opts.xDomain = [0, Math.max(30, this.round)]
     const color = this.state === 'healed' ? '#0aac23' : this.state === 'broken' ? '#dc3c3d' : '#1d1d1f'
     this.chart.update(this.k ? [{ id: 'e', label: 'error', color, values: this.log, dots: this.log.length < 40, end: false }] : [])

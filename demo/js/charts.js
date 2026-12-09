@@ -400,12 +400,18 @@ function defaultFormat(v) {
   if (v === null || v === undefined || !isFinite(v)) return 'n/a'
   const a = Math.abs(v)
   if (a === 0) return '0'
-  if (a >= 1e5) return d3.format('.1e')(v).replace('e+', 'e')
+  if (a >= 1e5) return sciFormat(v)
   if (a >= 100) return d3.format(',.0f')(v)
   if (a >= 10) return d3.format('.1f')(v)
   if (a >= 1) return d3.format('.2f')(v)
   if (a >= 0.01) return d3.format('.3f')(v)
-  return d3.format('.1e')(v)
+  return sciFormat(v)
+}
+
+// 1.1e+27 -> "1.1×10²⁷"
+function sciFormat(v) {
+  const [m, e] = d3.format('.1e')(v).split('e')
+  return m + '×10' + superscript(Number(e))
 }
 
 // 0.001 -> "10⁻³", 0.1 -> "0.1", 1000 -> "1,000"
@@ -445,7 +451,7 @@ function points(history, key, xKey) {
 function scatterPlot(container, opts) {
   opts = opts || {}
   const size = opts.size || 420
-  const margin = { top: 10, right: 120, bottom: 40, left: 56 }
+  const margin = { top: 30, right: 120, bottom: 40, left: 56 }
   const box = el('div', 'chart')
   box.style.width = size + margin.left + margin.right + 'px'
   const holder = el('div')
@@ -478,8 +484,8 @@ function scatterPlot(container, opts) {
     g.append('g').attr('class', 'axis').attr('transform', 'translate(0,' + size + ')').call(d3.axisBottom(x).ticks(5).tickSizeOuter(0))
     g.append('g').attr('class', 'axis').call(d3.axisLeft(y).ticks(5).tickSize(0).tickPadding(8)).call(a => a.select('.domain').remove())
     g.append('text').attr('class', 'axis-label').attr('x', size).attr('y', size + 34).attr('text-anchor', 'end')
-      .text(opts.xLabel || 'real weight θ_c')
-    g.append('text').attr('class', 'axis-label').attr('x', -margin.left + 2).attr('y', -2).text(opts.yLabel || 'guess f(c)')
+      .text(opts.xLabel || 'real weight θ')
+    g.append('text').attr('class', 'axis-label').attr('x', -margin.left + 2).attr('y', -16).text(opts.yLabel || 'guess f(c)')
 
     ctx.clearRect(0, 0, size, size)
     ctx.fillStyle = opts.color || 'rgba(37, 125, 224, 0.28)'
