@@ -100,7 +100,7 @@ chapter(6, {
     if (n === 3 && !this.scatterDone) {
       this.scatterDone = true
       const theta = decodeFloats(WEIGHTS.adamax30)
-      const pred = predictAll(this.net, theta)
+      const pred = savedGuesses('adamax30')
       const m = metrics(theta, pred)
       this.scatter.draw(theta, pred, 0.15, { label: 'correlation ' + m.corr.toFixed(2) })
     }

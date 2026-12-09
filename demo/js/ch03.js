@@ -49,7 +49,7 @@ chapter(3, {
     this.history = []
     this.stopAt = null
     this.lrText.innerHTML = 'learning rate <output>' + DEFAULT_LR[this.optName] + '</output>'
-    const pred = predictAll(this.net)
+    const pred = savedGuesses('start')
     this.measured(0, metrics(this.net.theta, pred), pred)
   },
 
@@ -117,7 +117,7 @@ chapter(3, {
     if (v === 'saved100') {
       if (!this.saved) {
         const theta = decodeFloats(WEIGHTS.adamax100)
-        const pred = predictAll(this.net, theta)
+        const pred = savedGuesses('adamax100')
         this.saved = { theta, pred, m: metrics(theta, pred) }
       }
       this.maps.show(this.saved.theta, this.saved.pred)

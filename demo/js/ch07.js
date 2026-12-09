@@ -55,7 +55,7 @@ chapter(7, {
     if (n === 4 && !this.scatterDone) {
       this.scatterDone = true
       const theta = decodeFloats(WEIGHTS.lecun100)
-      const pred = predictAll(this.net, theta)
+      const pred = savedGuesses('lecun100')
       const m = metrics(theta, pred)
       this.scatter.draw(theta, pred, 0.3, { label: 'correlation ' + m.corr.toFixed(2) + ', relative loss ' + m.rel_loss.toFixed(3) })
     }

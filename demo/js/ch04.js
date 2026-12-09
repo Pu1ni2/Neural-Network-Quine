@@ -45,7 +45,7 @@ chapter(4, {
     if (this.start === 'adamax') this.net.theta.set(decodeFloats(WEIGHTS.adamax30))
     this.trainer = makeTrainer(this.net, 'adamax', { sigma: this.sigma })
     this.measurer = makeMeasurer(this.net)
-    const pred = predictAll(this.net)
+    const pred = savedGuesses(this.start === 'adamax' ? 'adamax30' : 'start')
     this.history = [[0, metrics(this.net.theta, pred).loss]]
     this.refresh()
   },

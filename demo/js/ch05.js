@@ -32,7 +32,7 @@ chapter(5, {
     this.net = paperQuine()
     this.trainer = makeTrainer(this.net, 'adamax')
     this.measurer = makeMeasurer(this.net)
-    this.pred = predictAll(this.net)
+    this.pred = savedGuesses('start')
     this.history = [[0, metrics(this.net.theta, this.pred), 'start']]
     this.refresh()
   },
@@ -143,7 +143,7 @@ chapter(5, {
   savedState() {
     if (!this.saved) {
       const theta = decodeFloats(WEIGHTS.regen_T1)
-      this.saved = { theta, pred: predictAll(this.net, theta) }
+      this.saved = { theta, pred: savedGuesses('regen_T1') }
     }
     return this.saved
   },

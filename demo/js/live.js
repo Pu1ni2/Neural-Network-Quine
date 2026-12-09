@@ -26,10 +26,48 @@ function makeMeasurer(q) {
   return m
 }
 
-// the guesses for a set of weights, all at once (about a third of a second)
-function guessesFor(q, theta) {
-  return predictAll(q, theta)
+// The guesses for one set of weights take about a third of a second.
+// For the saved weights, the page works them out in the background while you read,
+// a few milliseconds per frame, so a chapter never freezes when it needs them.
+// 'start' is the paper's network before training.
+const SAVED_GUESSES = ['start', 'adamax100', 'adamax30', 'regen_T1', 'lecun100']
+const guessJobs = {}
+let guessNet = null
+
+function guessJob(name) {
+  if (!guessNet) guessNet = paperQuine()
+  if (!guessJobs[name]) {
+    const theta = name === 'start' ? guessNet.theta : decodeFloats(WEIGHTS[name])
+    guessJobs[name] = { theta, pred: new Float32Array(guessNet.n), pos: 0, done: false, cache: makeCache(100) }
+  }
+  return guessJobs[name]
 }
+
+function guessSome(job, ms) {
+  const end = performance.now() + ms
+  while (job.pos < guessNet.n && performance.now() < end) {
+    const stop = Math.min(guessNet.n, job.pos + 250)
+    for (let c = job.pos; c < stop; c++) job.pred[c] = forward(guessNet, job.theta, c, job.cache)
+    job.pos = stop
+  }
+  job.done = job.pos >= guessNet.n
+}
+
+// the guesses for one saved set of weights (finished right away if the background is not done yet)
+function savedGuesses(name) {
+  const job = guessJob(name)
+  guessSome(job, Infinity)
+  return job.pred.slice()
+}
+
+function guessInBackground() {
+  const name = SAVED_GUESSES.find(n => !guessJob(n).done)
+  if (!name) return
+  guessSome(guessJob(name), 6)
+  requestAnimationFrame(guessInBackground)
+}
+
+window.addEventListener('load', () => setTimeout(guessInBackground, 1000))
 
 // two weight maps: the weights and the network's guesses for them
 function mapPair(container, scale, hoverName) {
