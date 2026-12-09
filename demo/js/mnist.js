@@ -89,14 +89,17 @@ function testB(vector, onProgress) {
 // fit the ink into 20 x 20, then put its center of mass in the middle, like the MNIST makers did
 function drawPad(container, onChange) {
   const size = 280
+  // on sharp screens the canvas gets more pixels, so the ink is not blurry
+  const sharp = window.devicePixelRatio || 1
   const pad = el('div', 'pad')
   const canvas = el('canvas')
-  canvas.width = size
-  canvas.height = size
+  canvas.width = Math.round(size * sharp)
+  canvas.height = Math.round(size * sharp)
   pad.appendChild(canvas)
   pad.appendChild(el('div', 'pad-hint', 'Draw a digit here'))
   container.appendChild(pad)
-  const ctx = canvas.getContext('2d')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
+  ctx.scale(canvas.width / size, canvas.height / size)
   ctx.lineWidth = 22
   ctx.lineCap = 'round'
   ctx.lineJoin = 'round'
@@ -138,17 +141,18 @@ function drawPad(container, onChange) {
   })
 
   function digit() {
-    const img = ctx.getImageData(0, 0, size, size).data
-    let x0 = size
-    let y0 = size
+    const w = canvas.width
+    const img = ctx.getImageData(0, 0, w, w).data
+    let x0 = w
+    let y0 = w
     let x1 = -1
     let y1 = -1
     let mass = 0
     let mx = 0
     let my = 0
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        const a = img[(y * size + x) * 4 + 3]
+    for (let y = 0; y < w; y++) {
+      for (let x = 0; x < w; x++) {
+        const a = img[(y * w + x) * 4 + 3]
         if (a > 20) {
           x0 = Math.min(x0, x)
           x1 = Math.max(x1, x)
