@@ -211,13 +211,15 @@ function setStep(step) {
   if (history.replaceState) history.replaceState(null, '', '#' + step.id)
 }
 
-// where the page should scroll to for each "slide": the openers, then each step in the middle
+// where the page should scroll to for each "slide": the openers, each step in the middle,
+// and the playground parts (.stop) at their top
 function stops() {
   const list = []
-  for (const s of document.querySelectorAll('.opener, .step')) {
+  for (const s of document.querySelectorAll('.opener, .step, .stop')) {
     const top = s.getBoundingClientRect().top + window.scrollY
     if (s.id === 'top') list.push({ el: s, y: 0 })
     else if (s.classList.contains('opener')) list.push({ el: s, y: top + window.innerHeight * 0.3 })
+    else if (s.classList.contains('stop')) list.push({ el: s, y: top })
     else list.push({ el: s, y: top + s.offsetHeight / 2 - window.innerHeight / 2 - 24 })
   }
   return list
@@ -244,7 +246,7 @@ function go(direction) {
 
 function onKey(e) {
   const tag = e.target.tagName
-  if (tag === 'TEXTAREA' || (tag === 'INPUT' && e.target.type === 'text')) return
+  if (tag === 'TEXTAREA' || tag === 'SELECT' || (tag === 'INPUT' && e.target.type === 'text')) return
   if (e.target.type === 'range' && e.target.dataset.keys === 'on') return
   if (e.metaKey || e.ctrlKey || e.altKey) return
   if (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'PageDown') {
@@ -260,7 +262,7 @@ function onKey(e) {
 function onPointerUp() {
   setTimeout(() => {
     const a = document.activeElement
-    if (a && (a.tagName === 'BUTTON' || a.type === 'range' || a.tagName === 'SELECT')) a.blur()
+    if (a && (a.tagName === 'BUTTON' || a.type === 'range')) a.blur()
   }, 0)
 }
 
