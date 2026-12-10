@@ -1,0 +1,559 @@
+/* ---------- experiment panels: one experiment at a time, its key graphs side by side ---------- */
+
+.panel-head {
+  max-width: 1120px;
+  margin: 0 0 22px;
+}
+
+.panel-eyebrow {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.panel-title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+
+.panel-text {
+  margin: 8px 0 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.panel-text b {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.panel-row {
+  display: flex;
+  gap: 30px;
+}
+
+.panel-box {
+  position: relative;
+  flex: none;
+  min-width: 0;
+}
+
+/* a hairline between the boxes of a row */
+.panel-box + .panel-box::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -15px;
+  width: 1px;
+  background: var(--line);
+}
+
+.panel-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 30px;
+  margin-bottom: 6px;
+}
+
+.panel-box-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.panel-box-title .soft {
+  margin-left: 4px;
+}
+
+.panel-box-head .actions {
+  display: flex;
+  gap: 8px;
+  flex: none;
+}
+
+.panel-box-head .btn {
+  height: 30px;
+  padding: 0 14px;
+  font-size: 13px;
+}
+
+.panel-box .chart-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.pn-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 6px;
+}
+
+.pn-note {
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.pn-note b {
+  color: var(--ink);
+}
+
+.pn-stats {
+  display: flex;
+  gap: 28px;
+}
+
+.pn-stats .stat .value {
+  font-size: 22px;
+}
+
+/* ---------- explore: the network as a row of stages ---------- */
+
+.pn-net {
+  display: grid;
+  grid-template-rows: auto 164px auto;
+  grid-auto-flow: column;
+  justify-content: space-between;
+  align-items: center;
+  row-gap: 10px;
+  margin-top: 8px;
+}
+
+.pn-name {
+  align-self: end;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* keep a subscript from making its line taller */
+.pn-name sub,
+.panel-box-title sub {
+  line-height: 0;
+}
+
+.pn-sub {
+  align-self: start;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink-2);
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-vis {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pn-op {
+  font: 500 12px "Geist Mono", monospace;
+  color: var(--ink-3);
+}
+
+.pn-pill {
+  min-width: 86px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-hot {
+  position: relative;
+  width: 10px;
+  height: 160px;
+  border-radius: 3px;
+  background: var(--plane);
+  box-shadow: inset 0 0 0 1px #d2d2d7;
+}
+
+.pn-tick {
+  position: absolute;
+  left: -3px;
+  width: 16px;
+  height: 3px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.pn-mat {
+  position: relative;
+}
+
+.pn-mat canvas {
+  border-radius: 2px;
+}
+
+.pn-mat.hover canvas {
+  cursor: crosshair;
+}
+
+.pn-ring {
+  position: absolute;
+  display: none;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  box-shadow: 0 0 0 2px #fff;
+  pointer-events: none;
+}
+
+.pn-mark {
+  position: absolute;
+  left: -5px;
+  right: -5px;
+  height: 2px;
+  background: var(--ink);
+  box-shadow: 0 0 0 1px #fff;
+  pointer-events: none;
+}
+
+.pn-cell {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+}
+
+.pn-loss {
+  display: flex;
+  align-items: flex-end;
+  gap: 56px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.pn-formula {
+  font: 500 21px/1.3 "Geist Mono", monospace;
+  letter-spacing: -0.02em;
+}
+
+.pn-formula span {
+  display: block;
+  margin-top: 2px;
+  font: 450 13px "Geist", sans-serif;
+  letter-spacing: -0.01em;
+  color: var(--ink-2);
+}
+
+/* ---------- paper against ours ---------- */
+
+.pn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pn-table th {
+  padding: 0 0 6px 12px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.pn-table td {
+  padding: 6px 0 6px 12px;
+  text-align: right;
+  border-top: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.pn-table th:first-child,
+.pn-table td:first-child {
+  padding-left: 0;
+  text-align: left;
+}
+
+.pn-table td:first-child {
+  color: var(--ink-2);
+  white-space: normal;
+}
+
+.pn-table td.ours {
+  font-weight: 600;
+}
+
+.pn-claims {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 14px;
+  align-items: baseline;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+.pn-claims .who {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.pn-claims .status {
+  font-size: 13px;
+}
+
+.pn-claims .status svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- exact: the alpha search and the race ---------- */
+
+.panel-box .bisect {
+  min-height: 82px;
+  margin-top: 10px;
+  padding-left: 0;
+}
+
+.panel-box .bisect-num {
+  font-size: 21px;
+}
+
+.panel-box .bisect-row .label {
+  font-size: 13px;
+}
+
+.panel-box .bisect-done {
+  margin-top: 8px;
+  font-size: 13px;
+}
+
+.panel-box .bisect-done .status {
+  font-size: 14px;
+}
+
+.pn-race {
+  margin-top: 10px;
+}
+
+.pn-race td {
+  padding-top: 3px;
+  padding-bottom: 3px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.pn-race .race-name {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* ---------- repair: the 100 weights of the exact quine ---------- */
+
+.pn-repair {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.pn-repair .cells {
+  grid-template-columns: repeat(10, 27px);
+  gap: 3px;
+}
+
+.pn-repair .cell {
+  width: 27px;
+  height: 27px;
+  border-radius: 6px;
+}
+
+.pn-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 2px;
+}
+
+.pn-side .stat .value {
+  font-size: 22px;
+}
+
+.panel-box .controls {
+  margin-top: 14px;
+  gap: 10px;
+}
+
+.panel-box .field input[type="range"] {
+  width: 130px;
+}
+
+.panel-box .repair-result {
+  min-height: 22px;
+  margin-top: 6px;
+  padding-left: 0;
+  font-size: 13px;
+}
+
+.panel-box .repair-result .status {
+  font-size: 13px;
+}
+
+.panel-box .repair-result .status svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- copy: network B, A's copy, the test and the drawing pad ---------- */
+
+.pn-units {
+  display: flex;
+  gap: 18px;
+}
+
+.pn-units .unit-grid {
+  gap: 4px;
+}
+
+.pn-units .unit-title {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pn-tests .test-row {
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  margin-bottom: 14px;
+}
+
+.pn-tests .test-name {
+  grid-column: 1;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pn-tests .test-status {
+  grid-column: 2;
+}
+
+.pn-tests .test-status .status {
+  font-size: 13px;
+}
+
+.pn-tests .test-status .status svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pn-tests .test-track {
+  grid-column: 1 / 3;
+}
+
+.pn-tests .test-name .soft {
+  font-weight: 500;
+}
+
+.pn-tests .test-track {
+  height: 30px;
+}
+
+.pn-tests .test-num {
+  line-height: 30px;
+  font-size: 13px;
+}
+
+.pn-tests .test-row.short .test-num {
+  color: var(--ink);
+}
+
+.pn-tests .test-note {
+  margin: 2px 0 14px;
+  font-size: 12px;
+}
+
+.pn-draw {
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+}
+
+.pn-draw .pad,
+.pn-draw .pad canvas {
+  width: 176px;
+  height: 176px;
+}
+
+.pn-draw .pad {
+  border-radius: 16px;
+}
+
+.pn-draw .pad-hint {
+  font-size: 13px;
+}
+
+.pn-pad-side {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pn-pad-side .controls {
+  margin-top: 0;
+}
+
+.pn-draw .bars-wrap {
+  gap: 16px;
+}
+
+.pn-draw .bars {
+  width: 112px;
+}
+
+.pn-draw .bars-title {
+  min-height: 0;
+  margin-bottom: 6px;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.pn-draw .bars-title b {
+  font-size: 18px;
+  margin-left: 2px;
+}
+
+.pn-draw .bar-row {
+  grid-template-columns: 10px 1fr 30px;
+  gap: 6px;
+  height: 17px;
+  font-size: 12px;
+}
+
+.pn-draw .bar-track {
+  height: 8px;
+}
+
+.pn-seen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.pn-seen canvas {
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
