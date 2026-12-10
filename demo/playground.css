@@ -344,6 +344,34 @@
   font-size: 22px;
 }
 
+.pg-out .chart {
+  position: relative;
+}
+
+.pg-hint {
+  position: absolute;
+  left: 40px;
+  right: 92px;
+  top: 14px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.pg-hint[hidden] {
+  display: none;
+}
+
+.pg-hint svg {
+  width: 12px;
+  height: 12px;
+}
+
 .pg-guess {
   display: flex;
   gap: 14px;

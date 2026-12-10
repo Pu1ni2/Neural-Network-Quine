@@ -281,6 +281,7 @@ function buildDataColumn(cols) {
     play.cfg.alpha = v
     setToyAlpha(play.t, v)
     play.ui.exactText.innerHTML = ''
+    playMeasure()
     playDraw()
   })
   ui.alpha.classList.add('pg-slider')
@@ -385,6 +386,8 @@ function buildOutputColumn(cols) {
     height: 170, numbers: false, yLog: true, xName: 'epoch',
     margin: { top: 14, right: 92, bottom: 26, left: 40 }, xTicks: 4
   })
+  ui.chartHint = el('div', 'pg-hint', 'Press ' + icon('play') + ' to train')
+  ui.chart.box.appendChild(ui.chartHint)
 
   const row = el('div', 'pg-guess')
   col.appendChild(row)
@@ -544,7 +547,7 @@ function syncControls() {
   ui.exactBox.hidden = c.layers !== 0 || c.target === 'b'
   ui.epoch.querySelector('.pg-label').textContent = c.training === 'regen' ? 'Generation' : 'Epoch'
   ui.dataText.innerHTML = c.target === 'b'
-    ? 'Here the data is <b>another network’s weights</b>: ' + 'B, our MNIST digit reader. Each square is one number it must print.'
+    ? 'Here the data is <b>another network’s weights</b>: B, our MNIST digit reader. Each square is one number it must print.'
     : 'Here the data is <b>the network’s own weights</b>. Each square is one weight, and weight #c is example c.'
 }
 
@@ -576,14 +579,15 @@ function playFrame() {
   } else {
     // epochs of these small networks are cheap, so run many per frame
     let k = 0
-    while (k < 100 && performance.now() - now < 8) {
+    while (k < 100 && performance.now() - now < 7) {
       playEpoch()
       playRecord()
       k++
       if (play.broken) break
     }
   }
-  if (play.broken || now - play.lastDraw > 80) {
+  // big networks take longer to draw, so they are drawn a little less often
+  if (play.broken || now - play.lastDraw > (play.t.n > 100 ? 120 : 80)) {
     play.lastDraw = now
     playDraw()
   }
@@ -607,12 +611,16 @@ function playPause() {
   play.ui.play.classList.remove('on')
 }
 
+// every guess and the numbers on the right, for the weights as they are now
+function playMeasure() {
+  const t = play.t
+  play.pred = toyPredictAll(t, t.theta)
+  play.m = metrics(play.goal || t.theta, play.pred)
+}
+
 // remember the loss for the chart. old points get thinned out so the list stays short
 function playRecord() {
-  const t = play.t
-  const goal = play.goal || t.theta
-  play.pred = toyPredictAll(t, t.theta)
-  play.m = metrics(goal, play.pred)
+  playMeasure()
   if (!isFinite(play.m.loss) || !isFinite(play.m.zero_loss) || play.m.loss > 1e30) play.broken = true
   play.hist.push([play.epoch, play.m.loss, play.m.zero_loss])
   if (play.hist.length > 400) play.hist = play.hist.filter((p, i) => i % 2 === 0 || i === play.hist.length - 1)
@@ -646,6 +654,8 @@ function playDraw() {
     ui.chart.opts.yDomain = [Math.pow(10, Math.floor(Math.log10(lo))), Math.pow(10, Math.ceil(Math.log10(hi) + 0.001))]
     ui.chart.opts.xDomain = [0, Math.max(10, play.epoch)]
   }
+  ui.chartHint.hidden = play.hist.length > 1
+  if (play.hist.length < 2) good.length = 0
   ui.chart.update([
     { id: 'loss', label: 'Loss', color: '#1d1d1f', values: good.map(p => [p[0], p[1]]) },
     { id: 'zero', label: 'Answer 0', color: '#86868b', dashed: true, width: play.cfg.experiment === 'catch' ? 3 : 1.5, values: good.map(p => [p[0], p[2]]) }

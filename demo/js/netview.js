@@ -336,25 +336,35 @@ function netView(container, opts) {
     paintThumb(target, view.xTarget, view.ys[L - 1][0], outMax)
   }
 
+  // one pixel per weight on a tiny canvas, then stretched into the neuron's box
+  const small = el('canvas')
+  const sctx = small.getContext('2d')
+
   function paintThumb(values, x, y, max) {
     const n = values.length
     const cols = Math.ceil(Math.sqrt(n))
     const rows = Math.ceil(n / cols)
+    if (small.width !== cols || small.height !== rows) {
+      small.width = cols
+      small.height = rows
+    }
+    const img = sctx.createImageData(cols, rows)
+    for (let k = 0; k < cols * rows; k++) {
+      const [r, g, b] = k < n ? colorFor(values[k], max) : [245, 245, 247]
+      img.data[k * 4] = r
+      img.data[k * 4 + 1] = g
+      img.data[k * 4 + 2] = b
+      img.data[k * 4 + 3] = 255
+    }
+    sctx.putImageData(img, 0, 0)
     const left = x - view.node / 2
     const top = y - view.node / 2
     tctx.save()
     tctx.beginPath()
     tctx.roundRect(left, top, view.node, view.node, 6)
     tctx.clip()
-    tctx.fillStyle = '#f5f5f7'
-    tctx.fillRect(left, top, view.node, view.node)
-    for (let c = 0; c < n; c++) {
-      const [r, g, b] = colorFor(values[c], max)
-      tctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')'
-      const cx = left + (c % cols) * view.node / cols
-      const cy = top + Math.floor(c / cols) * view.node / rows
-      tctx.fillRect(cx, cy, view.node / cols + 0.5, view.node / rows + 0.5)
-    }
+    tctx.imageSmoothingEnabled = false
+    tctx.drawImage(small, left, top, view.node, view.node)
     tctx.restore()
   }
 
