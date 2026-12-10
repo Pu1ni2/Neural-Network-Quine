@@ -560,7 +560,9 @@ const PANELS = {
     panelHead(container, 'One layer, n = 30 and 100 &middot; computed in this page', 'The right &alpha; makes an exact quine.',
       'With one layer the network is f = S w, with S = SELU(&alpha;P) fixed, so a quine needs S w = w. That has a solution exactly where ' +
       'det(S &minus; I) = 0, and the search finds that &alpha;. Even then only a fair loss, &Vert;f &minus; w&Vert;&sup2; / &Vert;w&Vert;&sup2;, ' +
-      'gets there: with the paper\'s loss the weights grow ' + grew.toFixed(0) + '&times; instead.')
+      'gets there: with the paper\'s loss the weights grow ' + grew.toFixed(0) + '&times; instead. Why: each epoch the paper\'s loss ' +
+      'freezes a copy of the weights as the targets. Chasing a frozen copy is not going downhill on any one loss, so some ' +
+      'directions of the weights keep growing.')
     const row = panelRow(container)
     const [w1, w2] = panelWidths(container, [0.5, 0.5])
 
