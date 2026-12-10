@@ -306,7 +306,10 @@ function buildDataColumn(cols) {
   col.appendChild(ui.hillBox)
 
   ui.regenBox = el('div', 'pg-extra')
-  ui.regenT = choice('Training between', OPTIONS.regenT, 1, v => { play.cfg.regenT = v })
+  ui.regenT = choice('Training between', OPTIONS.regenT, 1, v => {
+    play.cfg.regenT = v
+    syncControls()
+  })
   ui.regenBox.appendChild(ui.regenT)
   const now = button('Regenerate now', 'bolt', () => {
     playPause()
@@ -541,11 +544,15 @@ function syncControls() {
   ui.training.set(c.training)
   ui.training.enable(c.target !== 'b')
   const hill = c.training === 'hill'
-  ui.optimizer.enable(!hill)
-  ui.lr.enable(!hill)
-  ui.loss.enable(!hill && c.target !== 'b')
-  ui.reg.enable(!hill)
-  ui.beta.enable(!hill && c.reg === 'kl')
+  // hill-climbing, and regeneration with 0 epochs between, take no gradient steps
+  const regenOnly = c.training === 'regen' && c.regenT === 0
+  const noGrad = hill || regenOnly
+  ui.optimizer.enable(!noGrad)
+  ui.lr.enable(!noGrad)
+  ui.loss.enable(!noGrad && c.target !== 'b')
+  ui.reg.enable(!noGrad)
+  ui.beta.enable(!noGrad && c.reg === 'kl')
+  ui.batch.enable(!regenOnly)
   ui.hillBox.hidden = !hill
   ui.regenBox.hidden = c.training !== 'regen'
   ui.exactBox.hidden = c.layers !== 0 || c.target === 'b'
