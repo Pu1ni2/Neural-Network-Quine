@@ -1,0 +1,368 @@
+/* The auxiliary-quine page. Everything else comes from style.css and playground.css. */
+
+.aux-back {
+  color: var(--dark-ink-2);
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 1px solid currentColor;
+}
+
+.aux-back:hover {
+  color: var(--dark-ink);
+}
+
+.aux-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: 0;
+}
+
+.aux-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.aux-keys .key i {
+  border-radius: 50%;
+}
+
+/* ---------- chapter 1: the network picture ---------- */
+
+.aux-net {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.aux-net-svg text {
+  font-family: "Geist", sans-serif;
+}
+
+.aux-col {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  fill: var(--ink-3);
+}
+
+.aux-wlabel {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink-2);
+}
+
+.aux-band {
+  font-size: 11px;
+  fill: var(--ink-3);
+  /* a white halo, so wires crossing behind don't hide the text */
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.aux-wire {
+  fill: none;
+  stroke-linecap: round;
+  opacity: 0.8;
+  cursor: pointer;
+  transition: opacity 0.35s var(--ease);
+}
+
+.aux-wire.hot {
+  opacity: 1;
+  stroke-width: 4px;
+}
+
+.aux-node {
+  fill: var(--surface);
+  stroke: #aeaeb2;
+  stroke-width: 1.2;
+  transition: opacity 0.35s var(--ease);
+}
+
+.aux-node.fixed {
+  fill: var(--fill);
+  stroke: #c7c7cc;
+}
+
+.aux-node.out {
+  fill: var(--ink);
+  stroke: none;
+}
+
+.aux-out-label {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.aux-pill {
+  fill: var(--plane);
+  stroke: var(--line);
+}
+
+.aux-pill-text {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.aux-pill-small {
+  font-size: 10.5px;
+  fill: var(--ink-3);
+}
+
+.aux-net-svg .pwire,
+.aux-net-svg g,
+.aux-net-svg text {
+  transition: opacity 0.35s var(--ease);
+}
+
+.aux-net-svg .dim {
+  opacity: 0.08;
+}
+
+/* ---------- chapter 2: one trained network ---------- */
+
+.aux-trained {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.aux-tr-top {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.aux-tr-title {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  min-width: 200px;
+}
+
+.aux-tr-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.aux-tr-map .aux-map {
+  max-height: 52vh;
+  margin: 0 auto;
+}
+
+.aux-tr-scatter {
+  display: flex;
+  justify-content: center;
+}
+
+/* ---------- shared pieces ---------- */
+
+.aux-map {
+  position: relative;
+  aspect-ratio: 1.28;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: crosshair;
+}
+
+.aux-map canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.aux-probe {
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  min-height: 1.4em;
+}
+
+.aux-status {
+  min-height: 22px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+
+.aux-status.good {
+  color: var(--good);
+}
+
+.aux-status.bad {
+  color: var(--bad);
+}
+
+.aux-scatter svg {
+  display: block;
+  overflow: visible;
+}
+
+.aux-scatter circle {
+  stroke: #fff;
+  stroke-width: 0.6;
+  cursor: pointer;
+}
+
+/* ---------- the playground ---------- */
+
+.aux-bar-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.aux-sliders {
+  display: flex;
+  gap: 18px;
+}
+
+.aux-sliders .pg-slider {
+  width: 170px;
+  margin-bottom: 0;
+}
+
+.aux-sliders .pg-slider span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 11.5px;
+}
+
+.pg-cols.aux-cols {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.aux-col .pg-text {
+  min-height: 38px;
+}
+
+.aux-col .aux-status {
+  margin-bottom: 10px;
+}
+
+.aux-sc-label {
+  margin-top: 14px;
+}
+
+.aux-pg-legend {
+  margin: 18px 4px 0;
+  font-size: 12px;
+}
+
+/* ---------- the network browser ---------- */
+
+.aux-br-wrap {
+  margin-top: 36px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.aux-br-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+.aux-br-head .pg-head {
+  margin-bottom: 8px;
+}
+
+.aux-br-pick {
+  display: flex;
+  flex-direction: column;
+}
+
+.aux-br-text {
+  max-width: 980px;
+  margin: 12px 0 6px;
+  min-height: 40px;
+}
+
+.aux-br {
+  position: relative;
+  overflow-x: auto;
+}
+
+.aux-br-thumbs {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.aux-br-svg {
+  position: relative;
+  display: block;
+}
+
+.aux-br-svg text {
+  font-family: "Geist", sans-serif;
+}
+
+.aux-br-svg .node-num {
+  opacity: 1;
+}
+
+.aux-br-svg .aux-wire {
+  opacity: 0.55;
+}
+
+.aux-br-svg .aux-wire.hot {
+  opacity: 1;
+}
+
+.aux-br-node {
+  fill: rgba(255, 255, 255, 0);
+  stroke: rgba(0, 0, 0, 0.18);
+  stroke-width: 1;
+  transition: opacity 0.35s var(--ease);
+}
+
+.aux-br-plane {
+  position: absolute;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line), 0 0 0 1px var(--line);
+  cursor: crosshair;
+  transition: opacity 0.35s var(--ease);
+}
+
+.aux-br-svg .off,
+.aux-br-plane.off {
+  opacity: 0.12;
+}
+
+.aux-br-svg .aux-wire.off {
+  opacity: 0.06;
+}
+
+@media (max-width: 1100px) {
+  .pg-cols.aux-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .aux-tr-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

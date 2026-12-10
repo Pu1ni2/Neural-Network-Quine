@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="playground.css">
 <link rel="stylesheet" href="panels.css">
+<link rel="stylesheet" href="aux.css">
 </head>
 <body>
 
@@ -37,7 +38,7 @@
   <div class="hold"><div class="inner">
     <p class="eyebrow">Chapter 1</p>
     <h1>What is a quine?</h1>
-    <p class="lede">A program that prints <b>its own source code</b>. No reading files, no tricks.</p>
+    <p class="lede">A program that prints <b>its own source code</b>.</p>
   </div></div>
 </section>
 
@@ -46,11 +47,11 @@
     <article class="step" id="s1-1">
       <p class="kicker" data-icon="play">Try it</p>
       <h2>A quine prints itself.</h2>
-      <p>Press <b>Run</b>. This one line of JavaScript prints its own code, character for character.</p>
+      <p>Press <b>Run</b>. This JavaScript program prints its own code.</p>
     </article>
     <article class="step" id="s1-2">
       <h2>Can a network print its own weights?</h2>
-      <p>A neural network is just numbers. This one has <b>20,100 weights</b>. Chang &amp; Lipson asked it to output every one of them. Such a network is a <b>neural network quine</b>.</p>
+      <p>A neural network is just numbers. This one has <b>20,100 weights</b>. Chang &amp; Lipson asked it to output every one of them. Such a network is called a <b>neural network quine</b>.</p>
     </article>
   </div>
   <div class="stage-wrap"><div class="stage" id="stage1">
@@ -77,8 +78,8 @@
 <section class="opener" id="ch2" data-chapter="2" data-part="A" data-name="The idea">
   <div class="hold"><div class="inner">
     <p class="eyebrow">Chapter 2</p>
-    <h1>How a network points at itself.</h1>
-    <p class="lede">Ask it about one weight at a time. <b>Which weight</b> goes in, <b>its value</b> should come out.</p>
+    <h1>How a network outputs itself.</h1>
+    <p class="lede">Ask it about one weight at a time. <b>The coordinate of a weight</b> goes in, <b>its value</b> should come out.</p>
   </div></div>
 </section>
 
@@ -86,16 +87,18 @@
   <div class="steps">
     <article class="step" id="s2-1">
       <p class="kicker" data-icon="pointer">The idea</p>
-      <h2>Ask for one weight, get its value back.</h2>
-      <p>Every wire is a weight, and every weight has a number c. The input is <b>c</b>. The network must output <b>&theta;<sub>c</sub></b>, the value of that same wire.</p>
+      <h2>Ask for a weight, get its value back.</h2>
+      <p>Every wire represents a weight, and every weight has a coordinate c. The input to the network is one-hot encoding of <b>c</b>. The network must output <b>&theta;<sub>c</sub></b>, the value of the weight.</p>
     </article>
     <article class="step" id="s2-2">
-      <h2>Each weight gets a random address.</h2>
-      <p>c becomes a list of zeros with a single 1 at place c. The 1 picks <b>row c of a fixed random table P</b>: a few numbers that work as the address of weight c. P is made once and never trained.</p>
+      <h2>Each weight gets assigned a coordinate.</h2>
+      <p>c becomes a list of zeros with a single 1 at position c. The 1 picks <b>row c of a fixed random table P</b>, a random projection into lower-dimensional space,
+      <i>i.e.</i>, matrix multiplication of P and the embedding of c. 
+      Here, P is a 10 x 3 matrix. It is generated once and never trained.</p>
     </article>
     <article class="step" id="s2-3">
       <h2>Then the guess is compared with the weight.</h2>
-      <p>The layers turn the address into a guess <b>f(c)</b>. The loss adds up <b>(f(c) &minus; &theta;<sub>c</sub>)&sup2;</b> over all weights. Training changes the wires, but the wires are also the answers, so the target moves too.</p>
+      <p>The layers turn the coordinate into a guess <b>f(c)</b>. The loss adds up <b>(f(c) &minus; &theta;<sub>c</sub>)&sup2;</b> over all weights. Training changes the weights, but the weights are also the answers, so the target moves too.</p>
     </article>
   </div>
   <div class="stage-wrap"><div class="stage" id="stage2">
@@ -107,27 +110,83 @@
   </div></div>
 </section>
 
-<!-- ======================= 3: paper and us ======================= -->
-<section class="opener" id="ch3" data-chapter="3" data-part="B" data-name="What we found">
+<!-- ======================= 3: the auxiliary quine (js/aux.js) ======================= -->
+<section class="opener" id="ch3" data-chapter="3" data-part="A" data-name="The auxiliary quine">
   <div class="hold"><div class="inner">
     <p class="eyebrow">Chapter 3</p>
-    <h1>What we found.</h1>
-    <p class="lede">We ran the paper's three experiments again, then checked <b>what the network really learns</b>.</p>
+    <h1>One network, two jobs.</h1>
+    <p class="lede">The paper's <b>auxiliary quine</b> predicts its own weights and solves a task at the same time. Here it is shrunk to <b>420 weights</b>, with the task of telling apart two interleaved half-moons.</p>
   </div></div>
 </section>
 
 <section class="chapter" data-chapter="3">
   <div class="steps">
     <article class="step" id="s3-1">
-      <h2>The paper's experiments reproduce.</h2>
-      <p>Adamax is best, RMSprop explodes, regeneration reaches a loss near 1. Most trends in the paper's Figures 4 to 7 came back in our runs.</p>
+      <p class="kicker" data-icon="pointer">The auxiliary quine</p>
+      <h2>Two questions for the same network.</h2>
+      <p>Give it a weight's coordinate <b>c</b>, and it should answer with <b>&theta;<sub>c</sub></b>, the value of that weight. Give it a point <b>(x, y)</b>, and it should say whether the point is on the <b>top</b> or the <b>bottom</b> moon.</p>
     </article>
     <article class="step" id="s3-2">
-      <h2>But the paper's network doesn't really copy itself.</h2>
-      <p>Its loss falls only because its weights shrink toward 0. Answering 0 for every weight scores almost the same, and its guesses barely follow the weights (correlation 0.06). We divided the loss by the size of the weights and picked exactly the right address scale &alpha;. Then the copy is exact, and the network can even <b>repair</b> broken weights.</p>
+      <h2>Each question has its own input space.</h2>
+      <p>The one-hot coordinate goes through a fixed random projection into <b>8 units</b>. The point goes through another fixed projection into <b>12 units</b>. A quine pass fills only the first 8, a task pass only the other 12, so each pass trains its own rows of W<sub>1</sub>.</p>
+    </article>
+    <article class="step" id="s3-3">
+      <h2>The middle is shared.</h2>
+      <p>Both passes go through the same W<sub>1</sub> columns and the same <b>W<sub>2</sub></b>, then split into two heads: one number for the weight guess <b>f(c)</b>, two for the moons. SELU after every layer, no biases.</p>
+    </article>
+    <article class="step" id="s3-4">
+	    <h2>It has to predict every weight and be good at the task.</h2>
+      <p>The quine has to reproduce all 420 weights: <b>108</b> only used by the quine part, <b>168</b> only used by the task pass, and <b>144</b> shared ones in W<sub>2</sub>. Training minimises <b>L<sub>SR</sub> + &lambda;&middot;L<sub>task</sub></b>, so the two jobs pull on the same wires.</p>
+    </article>
+    <article class="step" id="s3-5">
+      <p class="kicker" data-icon="play">Live</p>
+      <h2>The paper's way: frozen targets.</h2>
+      <p>Each epoch copies the weights as targets, <b>t &larr; &theta;</b>, and fits f(c) to t<sub>c</sub>. No gradient reaches the targets, so nothing pulls the weights toward what the network predicts. <b>The task wins</b>: after 300 epochs it puts 99.0% of test points on the right moon, but its quine error is still 0.74.</p>
+    </article>
+    <article class="step" id="s3-6">
+      <h2>Our way: relative loss.</h2>
+      <p><b>L<sub>SR</sub> = mean (f(c) &minus; &theta;<sub>c</sub>)&sup2; / mean &theta;&sup2;</b>, with the gradient flowing through &theta;<sub>c</sub> and through the denominator. Now every weight is also pulled toward its own guess, and shrinking the weights doesn't help. It learns the task more slowly, but after 300 epochs it <b>does both jobs</b>: 99.5% accuracy and a quine error of 0.017, with a small degradation in performance in the bottom right corner.</p>
+    </article>
+    <article class="step" id="s3-7">
+      <h2>For comparison: a plain classifier.</h2>
+      <p>The same network trained on the task alone gets 99.3%, but it is not a good quine: its error of 2.2 is worse than guessing 0 for every weight. Being a quine costs this tiny network almost nothing on two moons.</p>
     </article>
   </div>
   <div class="stage-wrap"><div class="stage" id="stage3">
+    <div class="scene" data-scene="net">
+      <div class="scene-head"><div class="caption" id="netCaption"></div></div>
+      <div class="scene-body"><div class="aux-net" id="auxNet"></div></div>
+      <div class="scene-foot" id="netFoot"></div>
+    </div>
+    <div class="scene" data-scene="trained">
+      <div class="scene-head"><div class="caption" id="trainCaption"></div></div>
+      <div class="scene-body"><div class="aux-trained" id="auxTrained"></div></div>
+      <div class="scene-foot" id="trainFoot"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================= 4: paper and us ======================= -->
+<section class="opener" id="ch4" data-chapter="4" data-part="B" data-name="What we found">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Chapter 4</p>
+    <h1>What we found.</h1>
+    <p class="lede">We ran the paper's three experiments again, then checked <b>what the network really learns</b>.</p>
+  </div></div>
+</section>
+
+<section class="chapter" data-chapter="4">
+  <div class="steps">
+    <article class="step" id="s4-1">
+      <h2>Reproducing the paper's experiments.</h2>
+      <p>Adamax is best, RMSprop explodes, regeneration reaches a loss near 1. Most trends in the paper's Figures 4 to 7 came back in our runs.</p>
+    </article>
+    <article class="step" id="s4-2">
+      <h2>But the paper's network doesn't really copy itself.</h2>
+      <p>Its loss falls only because its weights shrink toward 0. Answering 0 for every weight scores almost the same, and its guesses barely follow the weights (correlation 0.06). We divided the loss by the size of the weights and picked exactly the right projection matrix's standard deviation, &alpha;. Then the copy is exact, and the network can even <b>repair</b> broken weights.</p>
+    </article>
+  </div>
+  <div class="stage-wrap"><div class="stage" id="stage4">
     <div class="scene" data-scene="summary">
       <div class="scene-head"><div class="caption">The paper's claims against our runs</div></div>
       <div class="scene-body"><div class="big-chart" id="summary"></div></div>
@@ -135,8 +194,8 @@
   </div></div>
 </section>
 
-<!-- ======================= 4: the playground ======================= -->
-<section class="opener" id="ch4" data-chapter="4" data-part="C" data-name="Playground">
+<!-- ======================= 5: the playground ======================= -->
+<section class="opener" id="ch5" data-chapter="5" data-part="C" data-name="Playground">
   <div class="hold"><div class="inner">
     <p class="eyebrow">Playground</p>
     <h1>Now try it yourself.</h1>
@@ -149,6 +208,17 @@
 <section class="pg-panel stop" id="results">
   <div class="pg-panel-card"><div id="panelBody"></div></div>
 </section>
+
+<!-- ======================= 6: the auxiliary quine's playground (js/aux.js) ======================= -->
+<section class="opener" id="ch6" data-chapter="6" data-part="C" data-name="Auxiliary playground">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Playground</p>
+    <h1>Now train all three.</h1>
+    <p class="lede">The auxiliary quine from chapter 3: frozen targets, relative loss and a plain classifier, <b>side by side from the same start</b>. </p>
+  </div></div>
+</section>
+
+<section class="pg stop" id="auxplay"></section>
 
 <footer class="foot">
   <p>Chang &amp; Lipson, <i>Neural Network Quine</i>, ALIFE 2018 &middot; CS 7150 Deep Learning, Northeastern University</p>
@@ -174,8 +244,11 @@
 <script src="js/ch01.js"></script>
 <script src="js/ch02.js"></script>
 <script src="js/ch03.js"></script>
+<script src="js/aux-engine.js"></script>
+<script src="js/aux.js"></script>
 <script>
   startPlayground()
+  startAuxPlayground()
   startStory()
 </script>
 </body>

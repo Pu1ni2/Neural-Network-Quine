@@ -1,4 +1,5 @@
-// Chapter 3: what the paper claimed and what our runs found, at a glance.
+// Chapter 4: what the paper claimed and what our runs found, at a glance.
+// (Chapter 3, the auxiliary quine, is in aux.js.)
 
 // [group, question, paper, ours, kind, label]. group 1 = the paper's experiments, 2 = what we found
 const SUMMARY = [
@@ -15,7 +16,7 @@ const SUMMARY = [
   [2, 'Copying another network', 'future work', 'rebuilt B gets 92.7% (B itself 94.4%)', 'new', 'Ours']
 ]
 
-chapter(3, {
+chapter(4, {
   init(stage) {
     this.stage = stage
     let html = '<table class="summary-table"><tr><th></th><th>Paper</th><th>Our runs</th><th></th></tr>'

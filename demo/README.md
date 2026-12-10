@@ -22,9 +22,11 @@ You can also link straight to a part, for example `index.html#play`.
 |---|---|---|
 | 1 | What is a quine | runs a small quine program, then the paper's 20,100 weights |
 | 2 | The idea | a tiny network: one-hot input, random address, layers, guess, compared with the weight |
-| 3 | What we found | the paper's claims next to our runs |
-| 4 | Playground | the main part, see below |
+| 3 | The auxiliary quine | a 420-weight quine that also tells two moons apart: its network, then frozen targets, relative loss and a plain classifier trained live |
+| 4 | What we found | the paper's claims next to our runs |
+| 5 | Playground | the main part, see below |
 | | At the paper's size | our saved PyTorch runs for the experiment picked in the playground |
+| 6 | Auxiliary playground | the three two-moons networks side by side, plus a network browser |
 
 ## The playground
 
@@ -53,6 +55,23 @@ saved runs of it at the paper's size under the playground.
 The playground networks are small (2 to 216 weights), so they do not always
 behave like the paper's 20,100-weight network. That is why each experiment also
 shows the saved full-size runs.
+
+## The auxiliary playground
+
+Three copies of the same 420-weight network train from the same start and see the
+same points: a quine with the paper's frozen targets, a quine with our relative loss,
+and a plain classifier. Each column shows test accuracy, quine error, the decision map
+(click it to move the probe) and every weight against its guess. The task weight λ,
+learning rate, speed, moon noise, new moons and new start weights are in the top bar.
+
+The **network browser** under the columns shows one of the three networks wire by wire.
+Ask it about **a weight c** (click a square of the one-hot input, or a wire) or about
+**a point (x, y)** (click the small plane or any map). Each neuron's picture is its value
+for every input of that kind: one square per weight, or a map of the plane. The half of
+the network the question never uses is dimmed.
+
+It is ported from `../auxiliary-quine-two-moons-demo.html`; `node test/test_aux.js`
+checks that both give exactly the same weights.
 
 ## Where the numbers come from
 
@@ -100,6 +119,8 @@ The second checks the JavaScript engines against them and ends with `all good`.
 - `js/panels.js`: the saved runs at the paper's size, one panel per experiment
 - `js/mnist.js`: network B and the drawing pad
 - `js/charts.js`, `js/live.js`: charts and weight maps
-- `js/ch01.js` … `js/ch03.js`: the three intro chapters
+- `js/ch01.js`, `js/ch02.js`, `js/ch03.js`: chapters 1, 2 and 4
+- `js/aux-engine.js`: the auxiliary quine on two moons (network, training, metrics)
+- `js/aux.js`, `aux.css`: chapter 3, the auxiliary playground and its network browser
 - `lib/d3.min.js`: D3 v7, for the charts
 - `fonts/`: Geist and Geist Mono (SIL Open Font License, see `fonts/LICENSE.txt`)
