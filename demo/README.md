@@ -41,7 +41,9 @@ You can also link straight to a part, for example `index.html#play`.
   under the picture.
 - **Output:** the loss next to the answer-0 loss (what printing 0 for every
   weight would score), the relative error, the correlation, the loss over
-  epochs, every guess, and guess against real weight.
+  epochs, every guess, and guess against real weight. With no hidden layer the
+  chart also shows the best loss any weights could have at this α (the smallest
+  singular value of S − I, squared). It is 0 only at an exact α.
 
 The **Experiment** menu sets everything up for one of the paper's experiments
 (gradients, hill-climbing, regeneration) or one of ours (the catch, KL and

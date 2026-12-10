@@ -242,6 +242,21 @@ for (const n of [10, 30]) {
   check('toy n=' + n + ' relative gradient', diff(relGrad, floats(want.rel_grad)), 1e-4)
 }
 
+// the best possible relative error at alpha 0.1, against the PyTorch runs that saved it (min_rel_loss)
+vm.runInThisContext(fs.readFileSync(path.join(demo, 'data', 'runs.js'), 'utf8'))
+for (const n of [10, 30, 100]) {
+  const t = makeToy({ addr: n, layers: 0, alpha: 0.1 })
+  const saved = RUNS.onelayer[n + '_control_relative'].min_rel_loss
+  check('toy n=' + n + ' best possible at 0.1', Math.abs(toyFloor(t) / saved[saved.length - 1] - 1), 1e-5)
+  toyMakeExact(t)
+  check('toy n=' + n + ' best possible at exact', toyFloor(t), 1e-12)
+}
+// the relative loss trains right down to that floor, and never below it
+const floorToy = makeToy({ addr: 10, layers: 0, alpha: 0.1 })
+const floorTrainer = makeToyTrainer(floorToy, { optimizer: 'adamax', lr: 0.002, batch: 10, loss: 'relative' })
+for (let e = 0; e < 2000; e++) while (!toyTrainStep(floorTrainer)) {}
+check('toy relative loss reaches the floor', Math.abs(selfError(floorToy) / toyFloor(floorToy) - 1), 1e-6)
+
 // gradient of one minibatch against finite differences of its loss, all in double precision
 function gradCheck(t, opts) {
   const tr = makeToyTrainer(t, opts)

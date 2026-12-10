@@ -35,7 +35,7 @@ const EXPERIMENTS = [
   },
   {
     id: 'exact', group: 'What we found', name: 'Ours · an exact quine', set: { layers: 0, addr: 10, loss: 'relative' },
-    note: '<b>Our result.</b> With no hidden layers the network is just f = S w. Press <b>Exact α</b>: at the right α it prints itself exactly.'
+    note: '<b>Our result.</b> With no hidden layers the network is just f = S w. The blue dashed line is the best any weights can do at this α. Press <b>Exact α</b>: there the best is 0, and it prints itself exactly.'
   },
   {
     id: 'repair', group: 'What we found', name: 'Ours · self-repair', set: { layers: 0, addr: 10, loss: 'relative' }, exact: true,
@@ -281,6 +281,7 @@ function buildDataColumn(cols) {
     play.cfg.alpha = v
     setToyAlpha(play.t, v)
     play.ui.exactText.innerHTML = ''
+    playFloor()
     playMeasure()
     playDraw()
   })
@@ -319,6 +320,8 @@ function buildDataColumn(cols) {
   col.appendChild(ui.regenBox)
 
   ui.exactBox = el('div', 'pg-extra')
+  ui.floorText = el('div', 'pg-small')
+  ui.exactBox.appendChild(ui.floorText)
   const exact = button('Exact α', 'bolt', () => {
     playPause()
     makeExact()
@@ -477,6 +480,7 @@ function playReset() {
   play.ui.warn.innerHTML = ''
   play.ui.exactText.innerHTML = ''
   play.ui.repairText.innerHTML = ''
+  playFloor()
   const ex = EXPERIMENTS.find(e => e.id === c.experiment)
   play.ui.note.innerHTML = ex.note.replace('{n}', play.t.n)
   play.ui.thetaGrid.build(play.t)
@@ -644,10 +648,12 @@ function playDraw() {
   }
 
   const good = play.hist.filter(p => p[1] > 0 && p[2] > 0 && isFinite(p[1]) && isFinite(p[2]))
+  // with no hidden layer, the least loss any weights of this size can have at this α
+  const floorOn = play.floor !== null && play.floor >= 1e-12
   let lo = Infinity
   let hi = 0
   for (const p of good) {
-    lo = Math.min(lo, p[1], p[2])
+    lo = Math.min(lo, p[1], p[2], floorOn ? play.floor * p[2] : Infinity)
     hi = Math.max(hi, p[1], p[2])
   }
   if (good.length) {
@@ -658,7 +664,8 @@ function playDraw() {
   if (play.hist.length < 2) good.length = 0
   ui.chart.update([
     { id: 'loss', label: 'Loss', color: '#1d1d1f', values: good.map(p => [p[0], p[1]]) },
-    { id: 'zero', label: 'Answer 0', color: '#86868b', dashed: true, width: play.cfg.experiment === 'catch' ? 3 : 1.5, values: good.map(p => [p[0], p[2]]) }
+    { id: 'zero', label: 'Answer 0', color: '#86868b', dashed: true, width: play.cfg.experiment === 'catch' ? 3 : 1.5, values: good.map(p => [p[0], p[2]]) },
+    { id: 'best', label: 'Best possible', color: '#257de0', dashed: true, width: 1.5, showValue: false, values: floorOn ? good.map(p => [p[0], play.floor * p[2]]) : [] }
   ])
 
   let big = 0
@@ -761,6 +768,17 @@ function walkCaption() {
 
 // ---------- the exact quine and self-repair (no hidden layers) ----------
 
+// with no hidden layer: the best relative error any weights can have at this α.
+// it is 0 only at an exact α (below 1e-12 is 0 up to rounding)
+function playFloor() {
+  const c = play.cfg
+  play.floor = c.layers === 0 && c.target !== 'b' ? toyFloor(play.t) : null
+  const text = play.ui.floorText
+  if (play.floor === null) text.innerHTML = ''
+  else if (play.floor < 1e-12) text.innerHTML = 'Best possible relative error at this α: <b>0</b>. An exact quine exists here.'
+  else text.innerHTML = 'Best possible relative error at this α: <b>' + defaultFormat(play.floor) + '</b>'
+}
+
 function makeExact() {
   const t = play.t
   const a = toyMakeExact(t)
@@ -771,6 +789,7 @@ function makeExact() {
   play.cfg.alpha = a
   play.ui.alpha.input.value = a
   play.ui.alpha.update()
+  playFloor()
   play.ui.exactText.innerHTML = status(true, 'α = ' + a.toFixed(6) + ': S w = w exactly')
   play.damaged = null
   playRecord()

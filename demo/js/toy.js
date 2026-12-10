@@ -388,6 +388,59 @@ function toyExactAlpha(t) {
   return null
 }
 
+// the best relative error ‖S w − w‖² / ‖w‖² that any weights can have at this alpha:
+// the smallest singular value of S − I, squared. about 0 at an exact alpha. null with hidden layers
+function toyFloor(t) {
+  if (t.layers !== 0) return null
+  const n = t.n
+  const A = new Float64Array(n * n)
+  for (let i = 0; i < n * n; i++) A[i] = toyAct(t.act, t.proj[i])
+  for (let i = 0; i < n; i++) A[i * n + i] -= 1
+  const s = smallestSingular(A, n)
+  return s * s
+}
+
+// smallest singular value of the n x n matrix A (rows one after another), by one-sided Jacobi:
+// turn pairs of columns until they are all at right angles. then the singular values are the column lengths
+function smallestSingular(A, n) {
+  const U = Float64Array.from(A)
+  for (let sweep = 0; sweep < 60; sweep++) {
+    let turned = false
+    for (let p = 0; p < n - 1; p++) {
+      for (let q = p + 1; q < n; q++) {
+        let a = 0
+        let b = 0
+        let g = 0
+        for (let i = 0; i < n; i++) {
+          a += U[i * n + p] * U[i * n + p]
+          b += U[i * n + q] * U[i * n + q]
+          g += U[i * n + p] * U[i * n + q]
+        }
+        if (Math.abs(g) <= 1e-15 * Math.sqrt(a * b)) continue
+        turned = true
+        const zeta = (b - a) / (2 * g)
+        const tan = (zeta >= 0 ? 1 : -1) / (Math.abs(zeta) + Math.sqrt(1 + zeta * zeta))
+        const cos = 1 / Math.sqrt(1 + tan * tan)
+        const sin = cos * tan
+        for (let i = 0; i < n; i++) {
+          const x = U[i * n + p]
+          const y = U[i * n + q]
+          U[i * n + p] = cos * x - sin * y
+          U[i * n + q] = sin * x + cos * y
+        }
+      }
+    }
+    if (!turned) break
+  }
+  let best = Infinity
+  for (let j = 0; j < n; j++) {
+    let s = 0
+    for (let i = 0; i < n; i++) s += U[i * n + j] * U[i * n + j]
+    best = Math.min(best, Math.sqrt(s))
+  }
+  return best
+}
+
 // move alpha to toyExactAlpha, then set the weights to the exact quine S theta = theta,
 // scaled to be closest to the starting weights. returns the new alpha (null: nothing changed)
 function toyMakeExact(t) {
