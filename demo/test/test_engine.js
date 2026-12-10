@@ -123,18 +123,43 @@ for (const key of Object.keys(fix.linear)) {
 }
 
 // network B, on the test digits shipped in data/mnist.js
-function loadTestImagesForNode() {
+let testDigits = null
+function loadTestDigitsForNode() {
+  if (testDigits) return testDigits
   vm.runInThisContext(fs.readFileSync(path.join(demo, 'data', 'mnist.js'), 'utf8'))
-  const zipped = Buffer.from(vm.runInThisContext('MNIST.images'), 'base64')
-  return require('zlib').gunzipSync(zipped).subarray(16)
+  const unzip = name => require('zlib').gunzipSync(Buffer.from(vm.runInThisContext('MNIST.' + name), 'base64'))
+  testDigits = { images: unzip('images').subarray(16), labels: unzip('labels').subarray(8) }
+  return testDigits
 }
 
 if (typeof bLogits === 'function') {
   const b = floats(fix.b_vector)
-  const images = loadTestImagesForNode()
+  const images = loadTestDigitsForNode().images
   const out = []
   for (let i = 0; i < 5; i++) out.push(...bLogits(b, images, i))
   check('network B logits', diff(out, fix.b_logits.flat()), 1e-5)
+}
+
+// chapter 7: M0 to M5 from the regeneration run, on all 10,000 test digits, against PyTorch's accuracy
+if (fs.existsSync(path.join(demo, 'data', 'lineage.js'))) {
+  vm.runInThisContext(fs.readFileSync(path.join(demo, 'js', 'lineage.js'), 'utf8'))
+  vm.runInThisContext(fs.readFileSync(path.join(demo, 'data', 'lineage.js'), 'utf8'))
+  const lin = vm.runInThisContext('LINEAGE')
+  const digits = loadTestDigitsForNode()
+  const proj = floats(lin.proj)
+  const all = floats(lin.weights)
+  const x = new Float64Array(50)
+  const out = new Float64Array(10)
+  for (let g = 0; g < 6; g++) {
+    const layers = lnLayers(all.subarray(g * 21100, (g + 1) * 21100))
+    let right = 0
+    for (let i = 0; i < 10000; i++) {
+      lnProject(proj, digits.images, i * 784, 1 / 255, x)
+      if (argmax(lnScores(layers, x, out)) === digits.labels[i]) right += 1
+    }
+    // a digit right between two classes can go either way, so 2 of the 10,000 may differ
+    check('M' + g + ' reads ' + (right / 100).toFixed(2) + '% of digits', Math.abs(right - Math.round(lin.accuracy[g] * 10000)), 2)
+  }
 }
 
 // one whole epoch of Adamax, compared with epoch 1 of our saved PyTorch run

@@ -27,6 +27,8 @@ You can also link straight to a part, for example `index.html#play`.
 | 5 | Playground | the main part, see below |
 | | At the paper's size | our saved PyTorch runs for the experiment picked in the playground |
 | 6 | Auxiliary playground | the three two-moons networks side by side, plus a network browser |
+| 7 | Regeneration | Armita's auxiliary quine on MNIST and its children M1 to M5: draw a digit for all six, test them on 10,000 digits |
+| 8 | Copying network B | network A prints the weights of B, a small digit reader; B rebuilt from the copy is tested (also in the playground's Experiment menu) |
 
 ## The playground
 
@@ -73,6 +75,18 @@ the network the question never uses is dimmed.
 It is ported from `../auxiliary-quine-two-moons-demo.html`; `node test/test_aux.js`
 checks that both give exactly the same weights.
 
+## Regeneration
+
+M0 is the auxiliary quine of Armita's notebook `aux-quine-mnist/Fix_NN_Quine.ipynb`:
+21,100 weights that read a handwritten digit and also print each of their own weights.
+M1 is built only from M0's printout, M2 from M1's, and so on. M0 was trained with its
+children in the loss (one more generation every 4 epochs), so they can still read digits.
+The page runs all six in the browser: draw a digit, or test them on the 10,000 test digits.
+
+`aux-quine-mnist/lineage.py` is the notebook's last cell as a script, with seed 0, that
+saves the weights. The page has the weights of M0 to M5 and PyTorch's accuracy for
+generations 0 to 10.
+
 ## Where the numbers come from
 
 - **Live parts** use `js/quine.js` (the paper's network) and `js/toy.js`
@@ -81,7 +95,7 @@ checks that both give exactly the same weights.
   paper's size `toy.js` gives exactly the same numbers as `quine.js`.
   `node test/test_engine.js` checks both against PyTorch.
 - **Saved curves and weights** are in `data/`. They come from our code in `vanilla/`,
-  `vanilla-experiments/` and `replicate-other/`, run again on CPU by `export_data.py`.
+  `vanilla-experiments/`, `replicate-other/` and `aux-quine-mnist/`, run again on CPU by `export_data.py`.
   CPU numbers differ a little from `vanilla/RESULTS.md` (GPU runs). For example,
   regeneration with T = 1 ends at 1.01 here.
 
@@ -94,8 +108,10 @@ From the `demo` folder, with the project's Python environment:
 ..\.venv\Scripts\python.exe export_data.py pack
 ```
 
-`train` reruns every experiment into `build/` (about 15 minutes, many runs side by side).
+`train` reruns every experiment into `build/` (about 15 minutes, many runs side by side;
+the regeneration run of chapter 7 takes longer, about 30 to 45 minutes).
 `pack` turns the results into the `data/*.js` files the page loads.
+`export_data.py pack-lineage` packs only the regeneration run.
 
 ## Run the tests
 
@@ -122,5 +138,6 @@ The second checks the JavaScript engines against them and ends with `all good`.
 - `js/ch01.js`, `js/ch02.js`, `js/ch03.js`: chapters 1, 2 and 4
 - `js/aux-engine.js`: the auxiliary quine on two moons (network, training, metrics)
 - `js/auxiliary.js`, `auxiliary.css`: chapter 3, the auxiliary playground and its network browser
+- `js/lineage.js`: chapter 7, M0 to M5 (chapter 8 is the copy panel of `js/panels.js`)
 - `lib/d3.min.js`: D3 v7, for the charts
 - `fonts/`: Geist and Geist Mono (SIL Open Font License, see `fonts/LICENSE.txt`)
