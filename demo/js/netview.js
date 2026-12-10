@@ -2,7 +2,7 @@
 // Left to right: the one-hot input, the fixed random address, the hidden layers and the output.
 // Every trained weight is a wire: blue is positive, red is negative, thicker is bigger.
 
-const NODE = 30
+const NODE = 34
 const NET_H = 470
 
 // a 1-2-5 number at or above v, used as the top of a color scale: 0.0734 -> 0.1
@@ -69,9 +69,9 @@ function columnYs(k, mid, H, most) {
   return out
 }
 
-// the one-hot input as small squares, in columns of at most 18
+// the one-hot input as small squares, in columns of 18 (36 for big networks)
 function inputCells(n, mid, H) {
-  const cols = Math.ceil(n / 18)
+  const cols = n > 72 ? Math.ceil(n / 36) : Math.ceil(n / 18)
   const rows = Math.ceil(n / cols)
   const size = Math.max(5, Math.min(12, Math.floor((H - 90) / rows) - 2))
   const cells = []
@@ -89,6 +89,10 @@ function netView(container, opts) {
   container.appendChild(box)
   const heads = el('div', 'net-heads')
   box.appendChild(heads)
+  // small pictures inside the neurons are drawn on a canvas under the svg
+  const thumbs = el('canvas', 'net-thumbs')
+  box.appendChild(thumbs)
+  const tctx = thumbs.getContext('2d')
   const svg = d3.select(box).append('svg').attr('class', 'net-svg')
   const gFan = svg.append('g')
   const gSel = svg.append('g')
@@ -98,6 +102,7 @@ function netView(container, opts) {
   const gMarks = svg.append('g')
   let wires = null
   let nodes = null
+  let nums = null
   let cells = null
 
   view.build = function (t, theta, goal) {
@@ -110,6 +115,14 @@ function netView(container, opts) {
     const H = opts.height || NET_H
     const mid = H / 2 + 10
     svg.attr('width', W).attr('height', H)
+    const dpr = window.devicePixelRatio || 1
+    thumbs.width = Math.round(W * dpr)
+    thumbs.height = Math.round(H * dpr)
+    thumbs.style.width = W + 'px'
+    thumbs.style.height = H + 'px'
+    tctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+    view.W = W
+    view.H = H
     const L = t.sizes.length
     const input = inputCells(t.n, mid, H)
     const xInput = 8
@@ -121,6 +134,9 @@ function netView(container, opts) {
     view.xs = xs
     view.xTarget = W - 44
     view.ys = t.sizes.map(k => columnYs(k, mid, H, opts.gap || 54))
+    // smaller neurons when a layer is crowded, so their numbers still fit under them
+    const most = Math.max(...t.sizes)
+    view.node = Math.min(NODE, Math.floor(Math.min(opts.gap || 54, (H - 90) / most) * 0.6))
     view.inputX = xInput
     view.cells = input.cells
 
@@ -128,8 +144,8 @@ function netView(container, opts) {
     const data = []
     for (let c = 0; c < t.n; c++) {
       const w = weightInfo(t, c)
-      const x1 = xs[w.layer] + NODE / 2
-      const x2 = xs[w.layer + 1] - NODE / 2
+      const x1 = xs[w.layer] + view.node / 2
+      const x2 = xs[w.layer + 1] - view.node / 2
       data.push({ c, l: w.layer, i: w.to, j: w.from, d: wirePath(x1, view.ys[w.layer][w.from], x2, view.ys[w.layer + 1][w.to]) })
     }
     gWires.selectAll('*').remove()
@@ -166,31 +182,35 @@ function netView(container, opts) {
     nodes = gNodes.selectAll('rect').data(nd).enter().append('rect')
       .attr('class', d => 'node' + (d.l === 0 ? ' addr' : '') + (d.l === L - 1 ? ' out' : ''))
       .attr('data-stage', d => d.l === 0 ? 3 : 3 + d.l)
-      .attr('x', d => xs[d.l] - NODE / 2).attr('y', d => view.ys[d.l][d.i] - NODE / 2)
-      .attr('width', NODE).attr('height', NODE).attr('rx', 6)
+      .attr('x', d => xs[d.l] - view.node / 2).attr('y', d => view.ys[d.l][d.i] - view.node / 2)
+      .attr('width', view.node).attr('height', view.node).attr('rx', 6)
       .on('mouseenter', (event, d) => showCard(nodeCard(d), event))
       .on('mousemove', (event, d) => showCard(nodeCard(d), event))
       .on('mouseleave', hideCard)
+    // the number each neuron sends on, shown during the walk-through
+    nums = gNodes.selectAll('text').data(nd.filter(d => d.l < L - 1)).enter().append('text')
+      .attr('class', 'node-num').attr('data-stage', d => d.l === 0 ? 3 : 3 + d.l)
+      .attr('x', d => xs[d.l]).attr('y', d => view.ys[d.l][d.i] + view.node / 2 + 11)
 
     // labels in the picture: the fixed P, the guess, and the weight it has to match
     gMarks.selectAll('*').remove()
     const yOut = view.ys[L - 1][0]
-    const fanX = (xInput + input.width + xAddr - NODE / 2) / 2
-    const fanY = Math.min(input.top, view.ys[0][0] - NODE / 2) - 40
+    const fanX = (xInput + input.width + xAddr - view.node / 2) / 2
+    const fanY = Math.min(input.top, view.ys[0][0] - view.node / 2) - 40
     const note = gMarks.append('text').attr('class', 'fan-note').attr('data-stage', 3).attr('x', fanX).attr('y', fanY)
     note.append('tspan').attr('class', 'strong').text('× P')
     note.append('tspan').attr('x', fanX).attr('dy', 15).text('fixed random')
     note.append('tspan').attr('x', fanX).attr('dy', 15).text('never trained')
     gMarks.append('path').attr('class', 'compare-line').attr('data-stage', L + 3)
-      .attr('d', 'M' + (xOut + NODE / 2 + 6) + ',' + yOut + 'L' + (view.xTarget - NODE / 2 - 6) + ',' + yOut)
+      .attr('d', 'M' + (xOut + view.node / 2 + 6) + ',' + yOut + 'L' + (view.xTarget - view.node / 2 - 6) + ',' + yOut)
     gMarks.append('text').attr('class', 'compare-label').attr('data-stage', L + 3)
       .attr('x', (xOut + view.xTarget) / 2).attr('y', yOut - 8).text('match?')
     view.target = gMarks.append('rect').attr('class', 'node target').attr('data-stage', L + 3)
-      .attr('x', view.xTarget - NODE / 2).attr('y', yOut - NODE / 2).attr('width', NODE).attr('height', NODE).attr('rx', 6)
+      .attr('x', view.xTarget - view.node / 2).attr('y', yOut - view.node / 2).attr('width', view.node).attr('height', view.node).attr('rx', 6)
       .on('mouseenter', event => showCard(targetCard(), event))
       .on('mouseleave', hideCard)
-    view.outText = gMarks.append('text').attr('class', 'node-value').attr('x', xOut).attr('y', yOut + NODE / 2 + 18)
-    view.targetText = gMarks.append('text').attr('class', 'node-value').attr('x', view.xTarget).attr('y', yOut + NODE / 2 + 18)
+    view.outText = gMarks.append('text').attr('class', 'node-value').attr('x', xOut).attr('y', yOut + view.node / 2 + 18)
+    view.targetText = gMarks.append('text').attr('class', 'node-value').attr('x', view.xTarget).attr('y', yOut + view.node / 2 + 18)
     view.badgeWire = badge()
     view.badgeTarget = badge()
 
@@ -287,6 +307,57 @@ function netView(container, opts) {
     ], neuronFormula(t, view.theta, buf, d.l, d.i))
   }
 
+  // what every neuron sends on, for every weight c, as a small picture inside the neuron (like TensorFlow Playground)
+  function drawThumbs() {
+    const t = view.t
+    const L = t.sizes.length
+    tctx.clearRect(0, 0, view.W, view.H)
+    if (opts.fixed) return
+    const vals = t.sizes.map(k => {
+      const list = []
+      for (let i = 0; i < k; i++) list.push(new Float64Array(t.n))
+      return list
+    })
+    const buf = makeToyBuffers(t)
+    for (let c = 0; c < t.n; c++) {
+      toyForward(t, view.theta, c, buf)
+      for (let l = 0; l < L; l++) for (let i = 0; i < t.sizes[l]; i++) vals[l][i][c] = buf.a[l][i]
+    }
+    const target = view.goal || view.theta
+    let big = 0
+    for (let c = 0; c < t.n; c++) big = Math.max(big, Math.abs(target[c]))
+    const outMax = niceMax(big)
+    for (let l = 0; l < L; l++) {
+      let most = 0
+      for (const list of vals[l]) for (const v of list) most = Math.max(most, Math.abs(v))
+      const max = l === L - 1 ? outMax : niceMax(most)
+      for (let i = 0; i < t.sizes[l]; i++) paintThumb(vals[l][i], view.xs[l], view.ys[l][i], max)
+    }
+    paintThumb(target, view.xTarget, view.ys[L - 1][0], outMax)
+  }
+
+  function paintThumb(values, x, y, max) {
+    const n = values.length
+    const cols = Math.ceil(Math.sqrt(n))
+    const rows = Math.ceil(n / cols)
+    const left = x - view.node / 2
+    const top = y - view.node / 2
+    tctx.save()
+    tctx.beginPath()
+    tctx.roundRect(left, top, view.node, view.node, 6)
+    tctx.clip()
+    tctx.fillStyle = '#f5f5f7'
+    tctx.fillRect(left, top, view.node, view.node)
+    for (let c = 0; c < n; c++) {
+      const [r, g, b] = colorFor(values[c], max)
+      tctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')'
+      const cx = left + (c % cols) * view.node / cols
+      const cy = top + Math.floor(c / cols) * view.node / rows
+      tctx.fillRect(cx, cy, view.node / cols + 0.5, view.node / rows + 0.5)
+    }
+    tctx.restore()
+  }
+
   // new weights: recolor the wires, then the rest
   view.update = function (theta, pred, goal) {
     const t = view.t
@@ -298,6 +369,7 @@ function netView(container, opts) {
     view.wmax = niceMax(big)
     wires.attr('stroke', d => divergingColor(theta[d.c], view.wmax))
       .attr('stroke-width', d => wireWidth(theta[d.c], view.wmax))
+    drawThumbs()
     view.select(view.c)
   }
 
@@ -313,8 +385,9 @@ function netView(container, opts) {
     amax = niceMax(amax)
     const target = targetValue(c)
     const tmax = niceMax(Math.max(Math.abs(target), Math.abs(view.f)))
-    nodes.attr('fill', d => d.l === L - 1 ? divergingColor(view.f, tmax) : divergingColor(buf.a[d.l][d.i], amax))
-    view.target.attr('fill', divergingColor(target, tmax))
+    view.fills = d => d.l === L - 1 ? divergingColor(view.f, tmax) : divergingColor(buf.a[d.l][d.i], amax)
+    view.targetFill = divergingColor(target, tmax)
+    nums.text(d => fmt(buf.a[d.l][d.i], 2))
     view.outText.text(fmt(view.f, 3))
     view.targetText.text(fmt(target, 3))
     cells.classed('on', d => d.c === c)
@@ -324,22 +397,22 @@ function netView(container, opts) {
     const x0 = view.inputX + cell.x + cell.size + 2
     const y0 = cell.y + cell.size / 2
     const fan = []
-    for (let j = 0; j < t.addr; j++) fan.push(wirePath(x0, y0, view.xs[0] - NODE / 2, view.ys[0][j]))
+    for (let j = 0; j < t.addr; j++) fan.push(wirePath(x0, y0, view.xs[0] - view.node / 2, view.ys[0][j]))
     gFan.selectAll('*').remove()
     gFan.selectAll('path').data(fan).enter().append('path')
       .attr('class', 'pwire').attr('data-stage', 3).attr('d', d => d)
 
     // the chosen wire gets a dark outline and a number badge, and so does its target
     const info = weightInfo(t, c)
-    const x1 = view.xs[info.layer] + NODE / 2
-    const x2 = view.xs[info.layer + 1] - NODE / 2
+    const x1 = view.xs[info.layer] + view.node / 2
+    const x2 = view.xs[info.layer + 1] - view.node / 2
     const y1 = view.ys[info.layer][info.from]
     const y2 = view.ys[info.layer + 1][info.to]
     gSel.selectAll('*').remove()
     gSel.append('path').attr('class', 'wire-sel').attr('d', wirePath(x1, y1, x2, y2))
       .attr('stroke-width', wireWidth(view.theta[c], view.wmax) + 5)
     placeBadge(view.badgeWire, '#' + c, (x1 + x2) / 2, (y1 + y2) / 2 - 26)
-    placeBadge(view.badgeTarget, '#' + c, view.xTarget, view.ys[L - 1][0] - NODE / 2 - 24)
+    placeBadge(view.badgeTarget, '#' + c, view.xTarget, view.ys[L - 1][0] - view.node / 2 - 24)
     view.focus(view.stage)
   }
 
@@ -347,6 +420,11 @@ function netView(container, opts) {
   view.focus = function (stage) {
     view.stage = stage
     if (!view.t) return
+    // outside the walk-through each neuron shows its picture, inside it shows the number for weight c
+    const pictures = stage === 0 && !opts.fixed
+    thumbs.style.opacity = pictures ? 1 : 0
+    nodes.attr('fill', d => pictures ? 'rgba(255,255,255,0)' : view.fills(d))
+    view.target.attr('fill', pictures ? 'rgba(255,255,255,0)' : view.targetFill)
     svg.classed('walking', stage > 0)
     svg.selectAll('[data-stage]').each(function () {
       const s = Number(this.getAttribute('data-stage'))

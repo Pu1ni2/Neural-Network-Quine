@@ -132,11 +132,32 @@
   width: 100%;
 }
 
+.pg-note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 12px 4px 0;
+}
+
 .pg-note {
-  margin: 14px 4px 0;
   min-height: 24px;
   font-size: 15px;
   color: var(--ink-2);
+}
+
+.pg-more {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--c1);
+  font: 500 14px "Geist", sans-serif;
+  cursor: pointer;
+}
+
+.pg-more:hover {
+  text-decoration: underline;
 }
 
 .pg-note b {
@@ -422,8 +443,17 @@
 }
 
 .net-svg {
+  position: relative;
   display: block;
   overflow: visible;
+}
+
+.net-thumbs {
+  position: absolute;
+  left: 0;
+  top: 58px;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
 }
 
 .wire {
@@ -503,6 +533,22 @@
   font: 500 12px "Geist Mono", monospace;
   fill: var(--ink);
   text-anchor: middle;
+}
+
+.node-num {
+  font: 500 10px "Geist Mono", monospace;
+  fill: var(--ink-2);
+  text-anchor: middle;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.walking .node-num {
+  opacity: 1;
+}
+
+.walking .node-num.later {
+  opacity: 0;
 }
 
 .badge rect {

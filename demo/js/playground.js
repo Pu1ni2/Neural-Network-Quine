@@ -11,7 +11,7 @@ const PLAY_START = {
 const EXPERIMENTS = [
   {
     id: 'explore', group: 'Start here', name: 'Explore', set: {},
-    note: '<b>A small quine to play with.</b> 36 weights instead of the paper’s 20,100, so every wire fits on the screen. Press play, or click a wire to follow it.'
+    note: '<b>A small quine to play with.</b> {n} weights instead of the paper’s 20,100, so every wire fits on the screen. Press play, or click a wire to follow it.'
   },
   {
     id: 'gradients', group: 'The paper’s experiments', name: 'Paper 1 · gradient training', set: {},
@@ -62,7 +62,7 @@ const OPTIONS = {
   regenT: [[0, '0 epochs'], [1, '1 epoch'], [5, '5 epochs'], [20, '20 epochs']]
 }
 
-const LIMITS = { addr: [1, 10], layers: [0, 3], width: [1, 8] }
+const LIMITS = { addr: [2, 10], layers: [0, 3], width: [1, 8] }
 
 const play = {
   cfg: null, t: null, tr: null, goal: null, pred: null, m: null,
@@ -211,8 +211,16 @@ function startPlayground() {
   })
   for (const k of ['training', 'optimizer', 'lr', 'loss', 'act', 'reg', 'beta']) opts.appendChild(ui[k])
 
+  const noteRow = el('div', 'pg-note-row')
+  root.appendChild(noteRow)
   ui.note = el('div', 'pg-note')
-  root.appendChild(ui.note)
+  noteRow.appendChild(ui.note)
+  const more = el('button', 'pg-more', 'Our saved runs at full size ↓')
+  more.addEventListener('click', () => {
+    const top = document.getElementById('results').getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top, behavior: 'smooth' })
+  })
+  noteRow.appendChild(more)
 
   const cols = el('div', 'pg-cols')
   root.appendChild(cols)
@@ -466,6 +474,8 @@ function playReset() {
   play.ui.warn.innerHTML = ''
   play.ui.exactText.innerHTML = ''
   play.ui.repairText.innerHTML = ''
+  const ex = EXPERIMENTS.find(e => e.id === c.experiment)
+  play.ui.note.innerHTML = ex.note.replace('{n}', play.t.n)
   play.ui.thetaGrid.build(play.t)
   play.ui.guessGrid.build(play.t)
   play.view.build(play.t, play.t.theta, play.goal)
@@ -495,6 +505,7 @@ function changeShape(what, d) {
   if (v === c[what]) return
   c[what] = v
   playPause()
+  syncControls()
   playReset()
 }
 
@@ -504,7 +515,6 @@ function pickExperiment(id) {
   play.cfg = Object.assign({}, PLAY_START, ex.set)
   play.cfg.experiment = id
   play.cfg.lr = DEFAULT_LR[play.cfg.optimizer]
-  play.ui.note.innerHTML = ex.note
   play.ui.experiment.set(id)
   play.view.focus(0)
   syncControls()
@@ -735,8 +745,8 @@ function walkCaption() {
       '. Neuron 1 gives <b>' + neuronFormula(t, theta, v.buf, l, 0) + '</b>.'
   }
   const err = (v.f - target) * (v.f - target)
-  return 'Guess ' + fmt(v.f, 3) + ', should be ' + fmt(target, 3) + ': <b>error² = ' + defaultFormat(err) + '</b>. The loss adds this up over all ' +
-    t.n + ' weights, and training moves every wire to make it smaller.' + (play.goal ? '' : ' But the wires are the answers too, so the target moves as well.')
+  return 'Guess ' + fmt(v.f, 3) + ', should be ' + fmt(target, 3) + ': <b>error² = ' + defaultFormat(err) + '</b>. The loss adds this up for all ' +
+    t.n + ' weights, and training moves the wires to shrink it.' + (play.goal ? '' : ' But the wires are the answers too, so the target moves.')
 }
 
 // ---------- the exact quine and self-repair (no hidden layers) ----------
