@@ -110,6 +110,7 @@ function netView(container, opts) {
     view.theta = theta
     view.goal = goal || null
     view.buf = makeToyBuffers(t)
+    view.pics = null
     view.c = Math.min(view.c, t.n - 1)
     const W = Math.max(640, box.clientWidth || 820)
     const H = opts.height || NET_H
@@ -184,8 +185,8 @@ function netView(container, opts) {
       .attr('data-stage', d => d.l === 0 ? 3 : 3 + d.l)
       .attr('x', d => xs[d.l] - view.node / 2).attr('y', d => view.ys[d.l][d.i] - view.node / 2)
       .attr('width', view.node).attr('height', view.node).attr('rx', 6)
-      .on('mouseenter', (event, d) => showCard(nodeCard(d), event))
-      .on('mousemove', (event, d) => showCard(nodeCard(d), event))
+      .on('mouseenter', (event, d) => showCard(nodeCard(d, event), event))
+      .on('mousemove', (event, d) => showCard(nodeCard(d, event), event))
       .on('mouseleave', hideCard)
     // the number each neuron sends on, shown during the walk-through
     nums = gNodes.selectAll('text').data(nd.filter(d => d.l < L - 1)).enter().append('text')
@@ -207,7 +208,8 @@ function netView(container, opts) {
       .attr('x', (xOut + view.xTarget) / 2).attr('y', yOut - 8).text('match?')
     view.target = gMarks.append('rect').attr('class', 'node target').attr('data-stage', L + 3)
       .attr('x', view.xTarget - view.node / 2).attr('y', yOut - view.node / 2).attr('width', view.node).attr('height', view.node).attr('rx', 6)
-      .on('mouseenter', event => showCard(targetCard(), event))
+      .on('mouseenter', event => showCard(targetCard(event), event))
+      .on('mousemove', event => showCard(targetCard(event), event))
       .on('mouseleave', hideCard)
     view.outText = gMarks.append('text').attr('class', 'node-value').attr('x', xOut).attr('y', yOut + view.node / 2 + 18)
     view.targetText = gMarks.append('text').attr('class', 'node-value').attr('x', view.xTarget).attr('y', yOut + view.node / 2 + 18)
@@ -283,24 +285,51 @@ function netView(container, opts) {
     ], 'click to follow this weight')
   }
 
-  function targetCard() {
-    const c = view.c
-    const name = view.goal ? 'B’s weight #' + c : 'The real weight θ' + sub(c)
-    return cardRows(name, [['value', fmt(targetValue(c), 4)], ['guess f(' + c + ')', fmt(view.f, 4)]],
-      view.goal ? 'network B is our MNIST digit classifier' : 'the network has to print its own wire')
+  // which square of a neuron's picture is under the mouse (the square of weight #c), or null
+  function pictureCell(event, x, y) {
+    if (view.stage !== 0 || opts.fixed || !view.pics) return null
+    const [mx, my] = d3.pointer(event, svg.node())
+    const n = view.t.n
+    const cols = Math.ceil(Math.sqrt(n))
+    const rows = Math.ceil(n / cols)
+    const col = Math.floor((mx - x + view.node / 2) / view.node * cols)
+    const row = Math.floor((my - y + view.node / 2) / view.node * rows)
+    const c = row * cols + col
+    if (col < 0 || col >= cols || row < 0 || row >= rows || c >= n) return null
+    return c
   }
 
-  function nodeCard(d) {
+  const PICTURE_NOTE = 'The picture has one square per weight, #0 at the top left. Blue +, red −.'
+
+  function targetCard(event) {
+    const L = view.t.sizes.length
+    const square = pictureCell(event, view.xTarget, view.ys[L - 1][0])
+    const c = square === null ? view.c : square
+    const name = view.goal ? 'B’s weight #' + c : 'The real weight θ' + sub(c)
+    const guess = square === null ? view.f : (view.pred ? view.pred[c] : NaN)
+    return cardRows(name, [['value', fmt(targetValue(c), 4)], ['guess f(' + c + ')', fmt(guess, 4)]],
+      square !== null ? PICTURE_NOTE : view.goal ? 'network B is our MNIST digit classifier' : 'the network has to print its own wire')
+  }
+
+  function nodeCard(d, event) {
     const t = view.t
     const buf = view.buf
     const act = actName(t.act)
+    const last = d.l === t.sizes.length - 1
+    // outside the walk-through the mouse is over the neuron's picture, so tell which weight that square is
+    const c = pictureCell(event, view.xs[d.l], view.ys[d.l][d.i])
+    if (c !== null) {
+      const name = d.l === 0 ? 'Address number ' + (d.i + 1) : last ? 'The output' : 'Neuron ' + (d.i + 1) + ' of layer ' + d.l
+      const rows = [[last ? 'guess f(' + c + ')' : (act ? 'after ' + act : 'value'), fmt(view.pics[d.l][d.i][c], 4)]]
+      if (last) rows.push(['real weight', fmt(targetValue(c), 4)])
+      return cardRows(name + ', for weight #' + c, rows, PICTURE_NOTE)
+    }
     if (d.l === 0) {
       return cardRows('Address number ' + (d.i + 1) + ' of weight #' + view.c, [
         ['P[' + view.c + ', ' + (d.i + 1) + ']', fmt(buf.z[0][d.i], 4)],
         [act ? 'after ' + act : 'value', fmt(buf.a[0][d.i], 4)]
       ], 'row ' + view.c + ' of the fixed random table P')
     }
-    const last = d.l === t.sizes.length - 1
     return cardRows(last ? 'The output, f(' + view.c + ')' : 'Neuron ' + (d.i + 1) + ' of layer ' + d.l, [
       ['sum of wire × input', fmt(buf.z[d.l][d.i], 4)],
       [last ? 'the guess' : (act ? 'after ' + act : 'value'), fmt(buf.a[d.l][d.i], 4)]
@@ -323,6 +352,7 @@ function netView(container, opts) {
       toyForward(t, view.theta, c, buf)
       for (let l = 0; l < L; l++) for (let i = 0; i < t.sizes[l]; i++) vals[l][i][c] = buf.a[l][i]
     }
+    view.pics = vals
     const target = view.goal || view.theta
     let big = 0
     for (let c = 0; c < t.n; c++) big = Math.max(big, Math.abs(target[c]))
