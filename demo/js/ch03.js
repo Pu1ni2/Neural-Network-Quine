@@ -1,5 +1,5 @@
 // Chapter 4: what the paper claimed and what our runs found, at a glance.
-// (Chapter 3, the auxiliary quine, is in aux.js.)
+// (Chapter 3, the auxiliary quine, is in auxiliary.js.)
 
 // [group, question, paper, ours, kind, label]. group 1 = the paper's experiments, 2 = what we found
 const SUMMARY = [

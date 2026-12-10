@@ -121,6 +121,6 @@ The second checks the JavaScript engines against them and ends with `all good`.
 - `js/charts.js`, `js/live.js`: charts and weight maps
 - `js/ch01.js`, `js/ch02.js`, `js/ch03.js`: chapters 1, 2 and 4
 - `js/aux-engine.js`: the auxiliary quine on two moons (network, training, metrics)
-- `js/aux.js`, `aux.css`: chapter 3, the auxiliary playground and its network browser
+- `js/auxiliary.js`, `auxiliary.css`: chapter 3, the auxiliary playground and its network browser
 - `lib/d3.min.js`: D3 v7, for the charts
 - `fonts/`: Geist and Geist Mono (SIL Open Font License, see `fonts/LICENSE.txt`)
