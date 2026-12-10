@@ -1358,6 +1358,11 @@ select {
   color: #fff;
 }
 
+/* the bold number takes the row's color, white on a colored bar */
+.test-num b {
+  color: inherit;
+}
+
 .test-note {
   font-size: 13px;
   color: var(--ink-2);

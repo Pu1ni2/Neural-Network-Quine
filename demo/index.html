@@ -220,10 +220,23 @@
 
 <section class="pg stop" id="auxplay"></section>
 
-<!-- ======================= 7: copying network B (PANELS.copy in js/panels.js) ======================= -->
-<section class="opener" id="ch7" data-chapter="7" data-part="D" data-name="Copying network B">
+<!-- ======================= 7: M0 and its children (js/lineage.js) ======================= -->
+<section class="opener" id="ch7" data-chapter="7" data-part="D" data-name="Regeneration">
   <div class="hold"><div class="inner">
     <p class="eyebrow">Chapter 7</p>
+    <h1>A network and its children.</h1>
+    <p class="lede">An auxiliary quine reads handwritten digits and prints its own weights. We build a <b>child</b> from that printout, then a grandchild from the child's printout, and test every one.</p>
+  </div></div>
+</section>
+
+<section class="pg-panel page stop" id="lineage">
+  <div class="pg-panel-card"><div id="lineageBody"></div></div>
+</section>
+
+<!-- ======================= 8: copying network B (PANELS.copy in js/panels.js) ======================= -->
+<section class="opener" id="ch8" data-chapter="8" data-part="D" data-name="Copying network B">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Chapter 8</p>
     <h1>One network copies another.</h1>
     <p class="lede">Network A has the quine's design, but it prints the weights of <b>another network</b>: B, a small digit reader. Then we build B again from A's printout and test it.</p>
   </div></div>
@@ -246,6 +259,7 @@
 <script src="data/weights.js"></script>
 <script src="data/copier.js"></script>
 <script src="data/mnist.js"></script>
+<script src="data/lineage.js"></script>
 <script src="js/quine.js"></script>
 <script src="js/toy.js"></script>
 <script src="js/mnist.js"></script>
@@ -253,6 +267,7 @@
 <script src="js/live.js"></script>
 <script src="js/netview.js"></script>
 <script src="js/panels.js"></script>
+<script src="js/lineage.js"></script>
 <script src="js/playground.js"></script>
 <script src="js/ch01.js"></script>
 <script src="js/ch02.js"></script>
@@ -262,6 +277,7 @@
 <script>
   startPlayground()
   startAuxPlayground()
+  startLineage()
   // the copy-B panel again, as its own page
   PANELS.copy(document.getElementById('copyBody'))
   startStory()

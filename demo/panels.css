@@ -522,26 +522,30 @@
   width: 112px;
 }
 
-.pn-draw .bars-title {
+.pn-draw .bars-title,
+.ln-bars .bars-title {
   min-height: 0;
   margin-bottom: 6px;
   font-size: 12px;
   line-height: 1.3;
 }
 
-.pn-draw .bars-title b {
+.pn-draw .bars-title b,
+.ln-bars .bars-title b {
   font-size: 18px;
   margin-left: 2px;
 }
 
-.pn-draw .bar-row {
+.pn-draw .bar-row,
+.ln-bars .bar-row {
   grid-template-columns: 10px 1fr 30px;
   gap: 6px;
   height: 17px;
   font-size: 12px;
 }
 
-.pn-draw .bar-track {
+.pn-draw .bar-track,
+.ln-bars .bar-track {
   height: 8px;
 }
 
@@ -556,4 +560,59 @@
 .pn-seen canvas {
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--line);
+}
+
+/* ---------- chapter 7: M0 to M5 (js/lineage.js) ---------- */
+
+.ln-pad .pad,
+.ln-pad .pad canvas {
+  width: 240px;
+  height: 240px;
+}
+
+.ln-pad .pad {
+  border-radius: 18px;
+}
+
+.ln-how {
+  max-width: 280px;
+  margin-top: 18px;
+}
+
+.ln-bars {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px 26px;
+}
+
+.ln-bars .bars {
+  width: auto;
+}
+
+.ln-bars .bars-title {
+  line-height: 24px;
+}
+
+.ln-tests .test-row {
+  margin-bottom: 10px;
+}
+
+.ln-tests .test-track {
+  height: 26px;
+}
+
+.ln-tests .test-num {
+  line-height: 26px;
+}
+
+.ln-tests .test-row.done .test-fill {
+  background: var(--ink);
+}
+
+.ln-tests .test-row.done .test-num {
+  color: #fff;
+}
+
+.ln-tests .test-row.done.short .test-num {
+  color: var(--ink);
 }
