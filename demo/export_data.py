@@ -66,8 +66,16 @@ def copier_jobs():
     return commands
 
 
+def lineage_jobs():
+    # Armita's regenerating quine on MNIST, from aux-quine-mnist/ (about 30 min)
+    out = os.path.join(BUILD, "lineage")
+    os.makedirs(out, exist_ok=True)
+    cmd = [PYTHON, "lineage.py", "--out", out]
+    return [(os.path.join(ROOT, "aux-quine-mnist"), cmd, os.path.join(out, "train.log"))]
+
+
 def train():
-    commands = vanilla_jobs() + one_layer_jobs() + copier_jobs()
+    commands = vanilla_jobs() + one_layer_jobs() + copier_jobs() + lineage_jobs()
     running = []
     for cwd, cmd, log in commands:
         running.append((subprocess.Popen(cmd, cwd=cwd, stdout=open(log, "w"), stderr=subprocess.STDOUT), log))
@@ -235,6 +243,32 @@ def pack():
         with open(os.path.join(ROOT, "replicate-other", "data", name), "rb") as f:
             mnist[key] = base64.b64encode(f.read()).decode()
     write_js("mnist.js", "MNIST", mnist)
+    pack_lineage()
+
+
+def pack_lineage(path=os.path.join(BUILD, "lineage", "lineage.pt")):
+    # Armita's regenerating quine: the image projection, M0's weights and the weights of its children M1 to M5.
+    # the accuracies are worked out in float64 from the float32 numbers the page gets, like the page does
+    sys.path.insert(0, os.path.join(ROOT, "aux-quine-mnist"))
+    import lineage as lin
+    saved = torch.load(path)
+    family = lin.lineage(saved["weights"], saved["proj_coor"], 10)
+    test_x = (lin.read_images("t10k-images-idx3-ubyte.gz") * 255).round().double() / 255
+    test_y = lin.read_labels("t10k-labels-idx1-ubyte.gz")
+    test_proj = test_x @ saved["proj_img"].double()
+    accuracy = []
+    for w in family:
+        logits, _ = lin.quine_forward(w.double(), torch.zeros(len(test_x), 50, dtype=torch.float64), test_proj)
+        accuracy.append(round((logits.argmax(dim=1) == test_y).double().mean().item(), 4))
+    lineage = {
+        "epochs": saved["epoch"],
+        "seed": saved["seed"],
+        "proj": floats32(saved["proj_img"]),
+        "weights": floats32(torch.cat(family[:6])),
+        "accuracy": accuracy,  # generations 0 to 10, only 0 to 5 were in the loss
+        "log": saved["log"],
+    }
+    write_js("lineage.js", "LINEAGE", lineage)
 
 
 if __name__ == "__main__":
@@ -245,3 +279,5 @@ if __name__ == "__main__":
         train()
     if step in ["pack", "all"]:
         pack()
+    if step == "pack-lineage":
+        pack_lineage()
