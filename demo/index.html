@@ -220,6 +220,19 @@
 
 <section class="pg stop" id="auxplay"></section>
 
+<!-- ======================= 7: copying network B (PANELS.copy in js/panels.js) ======================= -->
+<section class="opener" id="ch7" data-chapter="7" data-part="D" data-name="Copying network B">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Chapter 7</p>
+    <h1>One network copies another.</h1>
+    <p class="lede">Network A has the quine's design, but it prints the weights of <b>another network</b>: B, a small digit reader. Then we build B again from A's printout and test it.</p>
+  </div></div>
+</section>
+
+<section class="pg-panel page stop" id="copyb">
+  <div class="pg-panel-card"><div id="copyBody"></div></div>
+</section>
+
 <footer class="foot">
   <p>Chang &amp; Lipson, <i>Neural Network Quine</i>, ALIFE 2018 &middot; CS 7150 Deep Learning, Northeastern University</p>
   <p><b>Armita KazemiNajafabadi</b> &middot; <b>Sai Punith Kolla</b> &middot; <b>Vadym Matviichuk</b></p>
@@ -249,6 +262,8 @@
 <script>
   startPlayground()
   startAuxPlayground()
+  // the copy-B panel again, as its own page
+  PANELS.copy(document.getElementById('copyBody'))
   startStory()
 </script>
 </body>

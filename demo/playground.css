@@ -691,6 +691,10 @@
   background: var(--plane);
 }
 
+/* the pages after the playgrounds fill the screen, so Space can stop right at their top */
+.pg-panel.page {
+  min-height: 100vh;
+}
 .pg-panel-card {
   max-width: 1380px;
   margin: 0 auto;
