@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neural Network Quine · an interactive demo</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="playground.css">
+<link rel="stylesheet" href="panels.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="title">Neural Network Quine</div>
+  <nav class="dots" id="dots"></nav>
+  <div class="keys"><kbd>Space</kbd> next <kbd>&larr;</kbd> back</div>
+</header>
+<div class="progress" id="progress"></div>
+<div class="error" id="error" hidden></div>
+<div class="card" id="card"></div>
+
+<main id="story">
+
+<!-- ======================= hero ======================= -->
+<section class="opener hero" id="top">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">CS 7150 Deep Learning · Northeastern University</p>
+    <h1>Neural Network Quine</h1>
+    <p class="lede">Can a neural network learn to <b>print its own weights</b>? We rebuilt Chang &amp; Lipson (2018), ran their experiments again, and checked what the network really learns.</p>
+    <p class="names"><b>Armita KazemiNajafabadi</b> · <b>Sai Punith Kolla</b> · <b>Vadym Matviichuk</b></p>
+    <p class="start">Press Space to begin</p>
+  </div></div>
+</section>
+
+<!-- ======================= 1: what is a quine ======================= -->
+<section class="opener" id="ch1" data-chapter="1" data-part="A" data-name="What is a quine?">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Chapter 1</p>
+    <h1>What is a quine?</h1>
+    <p class="lede">A program that prints <b>its own source code</b>. No reading files, no tricks.</p>
+  </div></div>
+</section>
+
+<section class="chapter" data-chapter="1">
+  <div class="steps">
+    <article class="step" id="s1-1">
+      <p class="kicker" data-icon="play">Try it</p>
+      <h2>A quine prints itself.</h2>
+      <p>Press <b>Run</b>. This one line of JavaScript prints its own code, character for character.</p>
+    </article>
+    <article class="step" id="s1-2">
+      <h2>Can a network print its own weights?</h2>
+      <p>A neural network is just numbers. This one has <b>20,100 weights</b>. Chang &amp; Lipson asked it to output every one of them. Such a network is a <b>neural network quine</b>.</p>
+    </article>
+  </div>
+  <div class="stage-wrap"><div class="stage" id="stage1">
+    <div class="scene" data-scene="quine">
+      <div class="scene-head"><div class="caption">A real program, run in this page.</div></div>
+      <div class="scene-body"><div class="quine-box" id="quineBox"></div></div>
+      <div class="scene-foot">
+        <button class="btn" id="runQuine" data-icon="play">Run</button>
+        <div id="quineStatus"></div>
+      </div>
+    </div>
+    <div class="scene" data-scene="weights">
+      <div class="scene-head">
+        <div class="caption"><span class="live-tag">Live</span>The 20,100 weights of the paper's network, before training. Hover a square.</div>
+        <div class="legend" data-legend="0.1"></div>
+      </div>
+      <div class="scene-body"><div id="ch1map"></div></div>
+      <div class="scene-foot"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================= 2: the idea ======================= -->
+<section class="opener" id="ch2" data-chapter="2" data-part="A" data-name="The idea">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Chapter 2</p>
+    <h1>How a network points at itself.</h1>
+    <p class="lede">Ask it about one weight at a time. <b>Which weight</b> goes in, <b>its value</b> should come out.</p>
+  </div></div>
+</section>
+
+<section class="chapter" data-chapter="2">
+  <div class="steps">
+    <article class="step" id="s2-1">
+      <p class="kicker" data-icon="pointer">The idea</p>
+      <h2>Ask for one weight, get its value back.</h2>
+      <p>Every wire is a weight, and every weight has a number c. The input is <b>c</b>. The network must output <b>&theta;<sub>c</sub></b>, the value of that same wire.</p>
+    </article>
+    <article class="step" id="s2-2">
+      <h2>Each weight gets a random address.</h2>
+      <p>c becomes a list of zeros with a single 1 at place c. The 1 picks <b>row c of a fixed random table P</b>: a few numbers that work as the address of weight c. P is made once and never trained.</p>
+    </article>
+    <article class="step" id="s2-3">
+      <h2>Then the guess is compared with the weight.</h2>
+      <p>The layers turn the address into a guess <b>f(c)</b>. The loss adds up <b>(f(c) &minus; &theta;<sub>c</sub>)&sup2;</b> over all weights. Training changes the wires, but the wires are also the answers, so the target moves too.</p>
+    </article>
+  </div>
+  <div class="stage-wrap"><div class="stage" id="stage2">
+    <div class="scene" data-scene="idea">
+      <div class="scene-head"><div class="caption" id="ideaCaption"></div></div>
+      <div class="scene-body"><div class="idea-net" id="ideaNet"></div></div>
+      <div class="scene-foot"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================= 3: paper and us ======================= -->
+<section class="opener" id="ch3" data-chapter="3" data-part="B" data-name="What we found">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Chapter 3</p>
+    <h1>What we found.</h1>
+    <p class="lede">We ran the paper's three experiments again, then checked <b>what the network really learns</b>.</p>
+  </div></div>
+</section>
+
+<section class="chapter" data-chapter="3">
+  <div class="steps">
+    <article class="step" id="s3-1">
+      <h2>The paper's experiments reproduce.</h2>
+      <p>Adamax is best, RMSprop explodes, regeneration reaches a loss near 1. Most trends in the paper's Figures 4 to 7 came back in our runs.</p>
+    </article>
+    <article class="step" id="s3-2">
+      <h2>But the paper's network doesn't really copy itself.</h2>
+      <p>Its loss falls only because its weights shrink toward 0. Answering 0 for every weight scores almost the same, and its guesses barely follow the weights (correlation 0.06). We divided the loss by the size of the weights and picked exactly the right address scale &alpha;. Then the copy is exact, and the network can even <b>repair</b> broken weights.</p>
+    </article>
+  </div>
+  <div class="stage-wrap"><div class="stage" id="stage3">
+    <div class="scene" data-scene="summary">
+      <div class="scene-head"><div class="caption">The paper's claims against our runs</div></div>
+      <div class="scene-body"><div class="big-chart" id="summary"></div></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ======================= 4: the playground ======================= -->
+<section class="opener" id="ch4" data-chapter="4" data-part="C" data-name="Playground">
+  <div class="hold"><div class="inner">
+    <p class="eyebrow">Playground</p>
+    <h1>Now try it yourself.</h1>
+    <p class="lede">Every experiment, from the paper and from us, on a network <b>small enough to watch</b>.</p>
+  </div></div>
+</section>
+
+<section class="pg stop" id="play"></section>
+
+<section class="pg-panel stop" id="results">
+  <div class="pg-panel-card"><div id="panelBody"></div></div>
+</section>
+
+<footer class="foot">
+  <p>Chang &amp; Lipson, <i>Neural Network Quine</i>, ALIFE 2018 &middot; CS 7150 Deep Learning, Northeastern University</p>
+  <p><b>Armita KazemiNajafabadi</b> &middot; <b>Sai Punith Kolla</b> &middot; <b>Vadym Matviichuk</b></p>
+</footer>
+
+</main>
+
+<script src="js/story.js"></script>
+<script src="lib/d3.min.js"></script>
+<script src="data/runs.js"></script>
+<script src="data/weights.js"></script>
+<script src="data/copier.js"></script>
+<script src="data/mnist.js"></script>
+<script src="js/quine.js"></script>
+<script src="js/toy.js"></script>
+<script src="js/mnist.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/live.js"></script>
+<script src="js/netview.js"></script>
+<script src="js/panels.js"></script>
+<script src="js/playground.js"></script>
+<script src="js/ch01.js"></script>
+<script src="js/ch02.js"></script>
+<script src="js/ch03.js"></script>
+<script>
+  startPlayground()
+  startStory()
+</script>
+</body>
+</html>

@@ -1,0 +1,726 @@
+/* The playground: options on top, then Data, Network and Output, like TensorFlow Playground */
+
+.pg {
+  min-height: 100vh;
+  padding: calc(var(--nav) + 18px) 32px 28px;
+  background: var(--surface);
+}
+
+.pg-bar {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 12px 20px;
+  border-radius: 18px;
+  background: var(--plane);
+}
+
+.pg-run {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.pg-round {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+.pg-round:active {
+  transform: scale(0.94);
+}
+
+.pg-round.small {
+  width: 36px;
+  height: 36px;
+  background: var(--fill);
+  color: var(--ink);
+}
+
+.pg-round.small:hover {
+  background: #dcdce1;
+}
+
+.pg-round.big {
+  width: 52px;
+  height: 52px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+}
+
+.pg-round.big:hover {
+  background: #000;
+}
+
+.pg-round svg {
+  width: 15px;
+  height: 15px;
+}
+
+.pg-round.big svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pg-epoch {
+  margin-left: 8px;
+  width: 112px;
+}
+
+.pg-epoch b {
+  display: block;
+  font: 600 24px/1.1 "Geist Mono", monospace;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-label {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.pg-opts {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.pg-opt {
+  display: flex;
+  flex-direction: column;
+}
+
+.pg-opt select {
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.pg-opt.off {
+  opacity: 0.4;
+}
+
+.pg-opt.wide select {
+  min-width: 228px;
+  font-weight: 600;
+  background-color: var(--ink);
+  color: #fff;
+  box-shadow: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none' stroke='%23ffffff' stroke-width='1.5'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+}
+
+.pg-opt.wide option,
+.pg-opt.wide optgroup {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.pg-opt.full select {
+  width: 100%;
+}
+
+.pg-note-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin: 12px 4px 0;
+}
+
+.pg-note {
+  min-height: 24px;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+
+.pg-more {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  color: var(--c1);
+  font: 500 14px "Geist", sans-serif;
+  cursor: pointer;
+}
+
+.pg-more:hover {
+  text-decoration: underline;
+}
+
+.pg-note b {
+  color: var(--ink);
+}
+
+.pg-cols {
+  display: grid;
+  grid-template-columns: 236px 1fr 352px;
+  gap: 28px;
+  margin-top: 16px;
+}
+
+.pg-col {
+  min-width: 0;
+}
+
+.pg-head {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-bottom: 10px;
+}
+
+.pg-text {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.pg-data .pg-opt {
+  margin-bottom: 12px;
+}
+
+.pg-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.pg-pair select {
+  width: 100%;
+}
+
+.pg-legend {
+  margin: 8px 0 16px;
+  font-size: 11px;
+}
+
+.pg-legend .bar {
+  width: 120px;
+}
+
+.pg-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 10px;
+  margin-bottom: 12px;
+}
+
+.pg-slider span {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pg-slider input {
+  grid-column: 1 / 3;
+  width: 100%;
+}
+
+.pg-slider output {
+  grid-row: 1;
+  grid-column: 2;
+  min-width: 0;
+  text-align: right;
+  font-size: 13px;
+}
+
+.pg-btn {
+  margin-bottom: 14px;
+  height: 32px;
+  font-size: 13px;
+}
+
+.pg-btns {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.pg-btns .btn {
+  height: 32px;
+  font-size: 13px;
+  padding: 0 14px;
+}
+
+.pg-extra {
+  padding-top: 14px;
+  border-top: 1px solid var(--grid);
+}
+
+.pg-small {
+  font-size: 13px;
+  color: var(--ink-2);
+  min-height: 20px;
+}
+
+.pg-small .status,
+.pg-warn .status {
+  font-size: 13px;
+}
+
+.pg-small .status svg,
+.pg-warn .status svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* weight squares */
+
+.wgrid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.wgrid.small {
+  gap: 6px;
+}
+
+.wblock-name {
+  font-size: 11.5px;
+  color: var(--ink-2);
+  margin-bottom: 4px;
+}
+
+.wblock-name span {
+  color: var(--ink-3);
+}
+
+.wcells {
+  display: grid;
+  gap: 2px;
+}
+
+.wcell {
+  border-radius: 2px;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+}
+
+.wcell.hot {
+  box-shadow: 0 0 0 1.5px var(--ink-2);
+}
+
+.wcell.sel {
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.wcell.broken {
+  background-image: repeating-linear-gradient(45deg, transparent 0 2px, rgba(0, 0, 0, 0.55) 2px 3px) !important;
+}
+
+/* output */
+
+.pg-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin-bottom: 10px;
+}
+
+.pg-stats .stat .label {
+  font-size: 12px;
+}
+
+.pg-stats .stat .value {
+  font-size: 22px;
+}
+
+.pg-out .chart {
+  position: relative;
+}
+
+.pg-hint {
+  position: absolute;
+  left: 40px;
+  right: 92px;
+  top: 14px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+.pg-hint[hidden] {
+  display: none;
+}
+
+.pg-hint svg {
+  width: 12px;
+  height: 12px;
+}
+
+.pg-guess {
+  display: flex;
+  gap: 14px;
+  margin-top: 6px;
+}
+
+.pg-guess-grid {
+  width: 104px;
+  flex: none;
+}
+
+.pg-scatter circle {
+  fill: rgba(37, 125, 224, 0.62);
+  stroke: #fff;
+  stroke-width: 0.8;
+  cursor: pointer;
+}
+
+.pg-scatter circle.sel {
+  fill: var(--ink);
+  stroke-width: 1.5;
+}
+
+/* the network picture */
+
+.net {
+  position: relative;
+}
+
+.net-heads {
+  position: relative;
+  height: 58px;
+}
+
+.net-head {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  text-align: center;
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+
+.net-head.left {
+  transform: none;
+  text-align: left;
+}
+
+.net-head b,
+.pm-text b {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.net-head span,
+.pm-text span {
+  display: block;
+}
+
+.net-head.hidden {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pm-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.pm {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+  font: 500 16px/1 "Geist", sans-serif;
+  cursor: pointer;
+  padding: 0;
+}
+
+.pm:hover {
+  background: #dcdce1;
+}
+
+.pm-text {
+  margin-left: 6px;
+  text-align: left;
+}
+
+.net-svg {
+  position: relative;
+  display: block;
+  overflow: visible;
+}
+
+.net-thumbs {
+  position: absolute;
+  left: 0;
+  top: 58px;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ease);
+}
+
+.wire {
+  fill: none;
+  stroke-linecap: round;
+  cursor: pointer;
+  transition: opacity 0.35s var(--ease);
+}
+
+.wire.hot {
+  stroke-width: 6px;
+}
+
+.wire-sel {
+  fill: none;
+  stroke: var(--ink);
+  stroke-linecap: round;
+  transition: opacity 0.35s var(--ease);
+}
+
+.pwire {
+  fill: none;
+  stroke: #aeaeb2;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+  transition: opacity 0.35s var(--ease);
+}
+
+.node {
+  stroke: rgba(0, 0, 0, 0.14);
+  stroke-width: 1;
+  transition: opacity 0.35s var(--ease);
+}
+
+.node.out,
+.node.target {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.onehot {
+  fill: var(--fill);
+  cursor: pointer;
+  transition: opacity 0.35s var(--ease);
+}
+
+.onehot.on {
+  fill: var(--ink);
+}
+
+.fan-note {
+  font-size: 11.5px;
+  fill: var(--ink-2);
+  text-anchor: middle;
+  transition: opacity 0.35s var(--ease);
+}
+
+.fan-note .strong {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.compare-line {
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+}
+
+.compare-label {
+  font-size: 11px;
+  fill: var(--ink-3);
+  text-anchor: middle;
+}
+
+.node-value {
+  font: 500 12px "Geist Mono", monospace;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.node-num {
+  font: 500 10px "Geist Mono", monospace;
+  fill: var(--ink-2);
+  text-anchor: middle;
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.walking .node-num {
+  opacity: 1;
+}
+
+.walking .node-num.later {
+  opacity: 0;
+}
+
+.badge rect {
+  fill: var(--ink);
+}
+
+.badge text {
+  font: 600 11px "Geist", sans-serif;
+  fill: #fff;
+}
+
+.badge {
+  transition: opacity 0.35s var(--ease);
+}
+
+/* the walk-through: what is explained now pulses, what comes later waits faintly */
+
+.walking .later {
+  opacity: 0.1;
+}
+
+.walking .wire.now,
+.walking .pwire.now {
+  stroke-dasharray: 7 5;
+  animation: pg-flow 0.7s linear infinite;
+}
+
+.walking .pwire.now {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.walking .node.now {
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.walking .onehot.on.now {
+  animation: pg-blink 1s ease-in-out infinite;
+}
+
+@keyframes pg-flow {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes pg-blink {
+  50% { opacity: 0.35; }
+}
+
+.walk {
+  display: grid;
+  grid-template-columns: 170px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  margin-top: 8px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: var(--plane);
+  min-height: 84px;
+}
+
+.walk .pg-head {
+  margin-bottom: 8px;
+}
+
+.walk-dots {
+  display: flex;
+  gap: 5px;
+}
+
+.walk-dots i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d2d2d7;
+}
+
+.walk-dots i.done {
+  background: var(--ink-3);
+}
+
+.walk-dots i.on {
+  background: var(--ink);
+  transform: scale(1.25);
+}
+
+.walk-text {
+  font-size: 14.5px;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.walk-text b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.walk-btns {
+  display: flex;
+  gap: 8px;
+}
+
+.walk-btns .btn {
+  height: 34px;
+}
+
+/* the saved runs under the playground */
+
+.pg-panel {
+  padding: calc(var(--nav) + 24px) 32px 72px;
+  background: var(--plane);
+}
+
+.pg-panel-card {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 36px 40px 40px;
+  border-radius: 28px;
+  background: var(--surface);
+}
+
+.foot {
+  padding: 40px 32px 56px;
+  background: var(--plane);
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.foot b {
+  font-weight: 500;
+}
+
+/* the tiny network in chapter 2 */
+
+.idea-net {
+  width: 100%;
+}
+
+.gr {
+  font-style: normal;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 12px;
+}
