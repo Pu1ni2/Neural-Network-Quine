@@ -5,7 +5,13 @@ A CS 7150 project by Armita KazemiNajafabadi, Sai Punith Kolla and Vadym Matviic
 
 **Try the demo:** [neural-quine-demo.vercel.app](https://neural-quine-demo.vercel.app)
 
+[![The playground in our demo, with a small quine training live](demo/screenshot.png)](https://neural-quine-demo.vercel.app)
+
 A **quine** is a network that outputs its own weights. You give it the position of a weight, and it predicts that weight's value.
+
+![How the network turns the position of a weight into a guess for that weight](report/figs/quine_diagram.png)
+
+The position goes through a fixed random projection (its "address") and then the trained SELU layers. For a quine, the targets are its own weights. When copying network B, the targets are B's weights.
 
 ## What's in this repo
 
@@ -45,6 +51,10 @@ The paper's auxiliary quine reads MNIST digits and also predicts its own 21,100 
 - We match the paper's accuracy: 90.76% (paper: 90.41%). But generation 1 gets only 13.5% (chance is 10%).
 - Our fix rescales every layer to a fixed size, so the weights can't shrink or blow up over the generations, and it puts generations 1 to 5 in the training loss. Then generation 1 gets 75.3% and generation 5 gets 38.5%.
 - Generation 6, which is not in the loss, is back near chance.
+
+![MNIST accuracy of each generation, with our fix and trained like the paper](aux-quine-mnist/generations.png)
+
+The numbers are from our notebook run, the same as in the report. The paper-style run was only tested up to generation 5.
 
 ### 4. Copying another network (`replicate-other/`)
 
