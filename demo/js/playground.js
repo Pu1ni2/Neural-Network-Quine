@@ -187,6 +187,7 @@ function startPlayground() {
     play.cfg.lr = DEFAULT_LR[v]
     ui.lr.set(play.cfg.lr)
     playTrainer()
+    playSaved()
   })
   ui.lr = choice('Learning rate', OPTIONS.lr, 0.002, v => {
     play.cfg.lr = v
@@ -215,12 +216,6 @@ function startPlayground() {
   root.appendChild(noteRow)
   ui.note = el('div', 'pg-note')
   noteRow.appendChild(ui.note)
-  const more = el('button', 'pg-more', 'Our saved runs at full size ↓')
-  more.addEventListener('click', () => {
-    const top = document.getElementById('results').getBoundingClientRect().top + window.scrollY
-    window.scrollTo({ top, behavior: 'smooth' })
-  })
-  noteRow.appendChild(more)
 
   const cols = el('div', 'pg-cols')
   root.appendChild(cols)
@@ -309,6 +304,7 @@ function buildDataColumn(cols) {
   ui.regenT = choice('Training between', OPTIONS.regenT, 1, v => {
     play.cfg.regenT = v
     syncControls()
+    playSaved()
   })
   ui.regenBox.appendChild(ui.regenT)
   const now = button('Regenerate now', 'bolt', () => {
@@ -378,7 +374,8 @@ function buildOutputColumn(cols) {
   const ui = play.ui
   const col = el('div', 'pg-col pg-out')
   cols.appendChild(col)
-  col.appendChild(el('div', 'pg-head', 'Output'))
+  ui.outHead = el('div', 'pg-head', 'Output')
+  col.appendChild(ui.outHead)
   const stats = el('div', 'pg-stats')
   col.appendChild(stats)
   ui.sLoss = stat('Loss')
@@ -411,6 +408,24 @@ function buildOutputColumn(cols) {
   ui.scatter = guessScatter(row, {
     onHover: c => playHot(c), onPick: c => playFollow(c)
   })
+
+  // our saved result for the same experiment, so it can be seen without scrolling
+  ui.saved = el('div', 'pg-saved')
+  col.appendChild(ui.saved)
+  const top = el('div', 'pg-saved-top')
+  ui.saved.appendChild(top)
+  ui.savedHead = el('span', 'pg-saved-head')
+  top.appendChild(ui.savedHead)
+  const more = el('button', 'pg-saved-more', 'Graphs ↓')
+  more.addEventListener('click', () => {
+    const y = document.getElementById('results').getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: y, behavior: 'smooth' })
+  })
+  top.appendChild(more)
+  ui.savedText = el('div', 'pg-saved-text')
+  ui.saved.appendChild(ui.savedText)
+  ui.savedNumbers = el('div', 'pg-saved-numbers')
+  ui.saved.appendChild(ui.savedNumbers)
 }
 
 // guess against the real weight, one dot per weight
@@ -486,6 +501,8 @@ function playReset() {
   playFloor()
   const ex = EXPERIMENTS.find(e => e.id === c.experiment)
   play.ui.note.innerHTML = ex.note.replace('{n}', play.t.n)
+  play.ui.outHead.textContent = 'Output · ' + play.t.n + ' weights, live'
+  playSaved()
   play.ui.thetaGrid.build(play.t)
   play.ui.guessGrid.build(play.t)
   play.view.build(play.t, play.t.theta, play.goal)
@@ -856,4 +873,74 @@ function showPanel(id) {
   if (play.panel && play.panel.leave) play.panel.leave()
   box.innerHTML = ''
   play.panel = PANELS[id] ? PANELS[id](box) : null
+}
+
+// the box under the output: what our saved runs found for the same experiment.
+// The playground's network is small, so it often does better than the paper's big one.
+function playSaved() {
+  const c = play.cfg
+  const lastOf = r => r.loss.length - 1
+  const b = v => '<b>' + v + '</b>'
+  let head = 'At the paper’s size · 20,100 weights'
+  let text = ''
+  let numbers = ''
+  if (c.experiment === 'explore') {
+    const r = RUNS.adamax_long
+    const k = lastOf(r)
+    text = 'It ends up answering about 0.'
+    numbers = 'Relative error ' + b(r.rel_loss[k].toFixed(2)) + ' · correlation ' + b(r.corr[k].toFixed(2))
+  } else if (c.experiment === 'gradients') {
+    const r = RUNS.opt[c.optimizer]
+    const k = lastOf(r)
+    const name = OPTIONS.optimizer.find(o => o[0] === c.optimizer)[1]
+    text = 'Adamax is lowest, RMSprop blows up.'
+    numbers = name + ', ' + r.epoch[k] + ' epochs: loss ' + b(defaultFormat(r.loss[k])) +
+      ' · answer 0: ' + b(defaultFormat(r.loss[k] / r.rel_loss[k]))
+  } else if (c.experiment === 'hill') {
+    const r = RUNS.hill_scratch
+    const k = lastOf(r)
+    text = 'Random nudges get stuck near answering 0.'
+    numbers = 'Relative error ' + b(r.rel_loss[k].toFixed(2)) + ' · correlation ' + b(r.corr[k].toFixed(2))
+  } else if (c.experiment === 'regen' && c.regenT === 0) {
+    const r = RUNS.regen_T0
+    let top = 0
+    for (let i = 0; i < r.loss.length; i++) if (r.loss[i] !== null) top = i
+    text = 'With no training in between, it blows up.'
+    numbers = '0 epochs between: overflows at generation ' + b(top + 1)
+  } else if (c.experiment === 'regen') {
+    const r = RUNS.regen_T1
+    const k = lastOf(r)
+    text = 'It settles right at the answer-0 loss.'
+    numbers = '1 epoch between: loss ' + b(defaultFormat(r.loss[k])) + ' · answer 0: ' + b(defaultFormat(r.loss[k] / r.rel_loss[k]))
+  } else if (c.experiment === 'catch') {
+    const r = RUNS.opt.adamax
+    const k = lastOf(r)
+    text = 'Almost the same as answering 0.'
+    numbers = 'Loss ' + b(defaultFormat(r.loss[k])) + ' · answer 0: ' + b(defaultFormat(r.loss[k] / r.rel_loss[k])) +
+      ' · correlation ' + b(r.corr[k].toFixed(2))
+  } else if (c.experiment === 'fixes') {
+    const r = RUNS.init['lecun_0.1'].adamax
+    const k = lastOf(r)
+    text = 'They help a little. Neither makes a copy.'
+    numbers = 'Best, a LeCun start: ' + b(((1 - r.rel_loss[k]) * 100).toFixed(0) + '%') + ' better than answering 0'
+  } else if (c.experiment === 'exact') {
+    const control = RUNS.onelayer['10_control_relative']
+    const exact = RUNS.onelayer['10_exact_relative']
+    head = 'One layer, 10 weights · saved'
+    text = 'Only the exact α gives an exact copy.'
+    numbers = 'Relative error ' + b(control.rel_loss[lastOf(control)].toFixed(2)) + ' at α = 0.1, ' +
+      b(exact.rel_loss[lastOf(exact)].toFixed(8)) + ' at exact α'
+  } else if (c.experiment === 'repair') {
+    head = 'One layer, 100 weights · tested below'
+    text = 'A real quine can heal itself.'
+    numbers = 'Small damage heals exactly, too much does not.'
+  } else if (c.experiment === 'copy') {
+    const acc = h => (h.accuracy[h.accuracy.length - 1] * 100).toFixed(1) + '%'
+    head = 'Network A copying B · saved'
+    text = 'A smaller learning rate makes it work.'
+    numbers = 'Rebuilt B: ' + b(acc(COPIER.copies['0.002'])) + ' at 0.002, ' + b(acc(COPIER.copies['0.0005'])) + ' at 0.0005'
+  }
+  play.ui.savedHead.innerHTML = head
+  play.ui.savedText.innerHTML = text
+  play.ui.savedNumbers.innerHTML = numbers
 }

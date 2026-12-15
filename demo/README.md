@@ -48,6 +48,10 @@ You can also link straight to a part, for example `index.html#play`.
   epochs, every guess, and guess against real weight. With no hidden layer the
   chart also shows the best loss any weights could have at this α (the smallest
   singular value of S − I, squared). It is 0 only at an exact α.
+- **Saved result:** the small network often does better than the paper's big
+  one, so a box under the output shows what our saved run found for the same
+  experiment at the paper's size (20,100 weights). **Graphs ↓** jumps to that
+  run's graphs.
 
 The **Experiment** menu sets everything up for one of the paper's experiments
 (gradients, hill-climbing, regeneration) or one of ours (the catch, KL and

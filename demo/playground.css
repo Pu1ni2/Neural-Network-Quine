@@ -146,20 +146,6 @@
   color: var(--ink-2);
 }
 
-.pg-more {
-  flex: none;
-  border: 0;
-  background: none;
-  padding: 4px 0;
-  color: var(--c1);
-  font: 500 14px "Geist", sans-serif;
-  cursor: pointer;
-}
-
-.pg-more:hover {
-  text-decoration: underline;
-}
-
 .pg-note b {
   color: var(--ink);
 }
@@ -393,6 +379,66 @@
 .pg-scatter circle.sel {
   fill: var(--ink);
   stroke-width: 1.5;
+}
+
+/* our saved result for the same experiment, styled like the "Follow one weight" box
+   and as high as it, so the two sit level */
+.pg-saved {
+  margin-top: 9px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: var(--plane);
+  min-height: 84px;
+}
+
+.pg-saved-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pg-saved-head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.pg-saved-more {
+  flex: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--c1);
+  font: 500 13px "Geist", sans-serif;
+  cursor: pointer;
+}
+
+.pg-saved-more:hover {
+  text-decoration: underline;
+}
+
+.pg-saved-text {
+  margin-top: 5px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+.pg-saved-numbers {
+  margin-top: 3px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+.pg-saved-numbers b {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 /* the network picture */
