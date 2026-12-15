@@ -1,6 +1,9 @@
 # Neural-Quine
 
 Our replication of [*Neural Network Quine*](https://arxiv.org/abs/1803.05859) (Chang & Lipson, 2018), plus our own follow-up experiments.
+A CS 7150 project by Armita KazemiNajafabadi, Sai Punith Kolla and Vadym Matviichuk.
+
+**Try the demo:** [neural-quine-demo.vercel.app](https://neural-quine-demo.vercel.app)
 
 A **quine** is a network that outputs its own weights. You give it the position of a weight, and it predicts that weight's value.
 
@@ -10,7 +13,9 @@ A **quine** is a network that outputs its own weights. You give it the position 
 |---|---|---|
 | [`vanilla/`](vanilla/) | Rebuilt the paper's quine and checked whether it really copies itself | [RESULTS.md](vanilla/RESULTS.md), [PDF with figures](vanilla/RESULTS.pdf) |
 | [`vanilla-experiments/`](vanilla-experiments/) | Tested a better loss on a one-layer quine | [RESULTS.md](vanilla-experiments/RESULTS.md) |
+| [`aux-quine-mnist/`](aux-quine-mnist/) | A quine that also reads handwritten digits, and the copies it makes of itself | [notebook](aux-quine-mnist/Fix_NN_Quine.ipynb), [lineage.py](aux-quine-mnist/lineage.py) |
 | [`replicate-other/`](replicate-other/) | Trained a network to copy a different network | [RESULTS.md](replicate-other/RESULTS.md) |
+| [`demo/`](demo/) | The interactive demo, with a playground where small quines train live | [README.md](demo/README.md) |
 
 ## How we measure a copy
 
@@ -25,14 +30,23 @@ A **quine** is a network that outputs its own weights. You give it the position 
 
 - We reproduced the paper's main numbers: Adamax trains best, and RMSprop blows up.
 - But the paper's quine doesn't really copy itself. Its error drops only because its weights shrink toward 0, so it's no better than predicting 0. The paper's self-replication score can't tell the difference.
-- Our best real quine uses LeCun initialization: 9% better than predicting 0.
+- With the paper's loss, our best real quine uses LeCun initialization, and it is only 9% better than predicting 0.
 
 ### 2. A better loss (`vanilla-experiments/`)
 
 - The paper's loss copies a frozen snapshot of the weights. Our **relative loss** trains on the relative error directly, and it also lets training adjust the weights being copied.
 - On a one-layer quine, the relative loss reaches the best possible result every time. The paper's loss mostly fails, and its weights grow without limit.
+- On the paper's 20,100-weight quine, the relative loss makes a real (approximate) copy: relative error 0.15 and correlation 0.92 after 300 epochs. This run is in `replicate-other/`.
 
-### 3. Copying another network (`replicate-other/`)
+### 3. A quine that also reads digits (`aux-quine-mnist/`)
+
+The paper's auxiliary quine reads MNIST digits and also predicts its own 21,100 weights. We put those predicted weights into a new network (generation 1), let it predict its own weights for generation 2, and so on. Then we test each generation on MNIST.
+
+- We match the paper's accuracy: 90.76% (paper: 90.41%). But generation 1 gets only 13.5% (chance is 10%).
+- Our fix rescales every layer to a fixed size, so the weights can't shrink or blow up over the generations, and it puts generations 1 to 5 in the training loss. Then generation 1 gets 75.3% and generation 5 gets 38.5%.
+- Generation 6, which is not in the loss, is back near chance.
+
+### 4. Copying another network (`replicate-other/`)
 
 The paper only mentions this as future work. Network A, built like the quine, learns all 19,885 weights of a small trained MNIST classifier B. Then we load A's copy into B and test it.
 
@@ -54,6 +68,8 @@ python -m venv .venv
 ```
 
 Each folder's RESULTS.md shows how to run its experiments.
+For `aux-quine-mnist/`, run the notebook in Google Colab (it loads MNIST with Keras, which is not in requirements.txt). `lineage.py` is its last cell as a script with a fixed seed (the demo uses it), so its numbers are not exactly the same as the notebook's. It reads the MNIST files that `replicate-other/` downloads.
+How to open the demo and rebuild its data is in [demo/README.md](demo/README.md).
 
 ## Paper
 
